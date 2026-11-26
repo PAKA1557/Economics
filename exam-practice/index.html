@@ -1,0 +1,938 @@
+<title>경제학입문 기말 문제풀이</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Nanum+Pen+Script&display=swap">
+<style>
+/* Layout: an exam answer sheet. Header strip like 답안지 머리, tabs, then sheets of paper.
+   Blue ballpoint for actions, red grading pen for scores. */
+:root{
+  --paper:#F3F5F9; --sheet:#FFFFFF; --ink:#16203A; --ink-2:#56617A; --ink-3:#8A93A8;
+  --rule:#DCE1EA; --ruling:#D5DEF0; --margin:#F2C9CC;
+  --accent:#2747C9; --accent-ink:#FFFFFF; --accent-soft:#E7ECFC;
+  --pen:#D0343F; --pen-soft:#FBE7E8;
+  --good:#16804A; --good-soft:#E2F3E9; --warn:#9C6410; --warn-soft:#FAEFD9;
+  --shadow:0 1px 2px rgba(22,32,58,.06),0 6px 20px rgba(22,32,58,.05);
+  --f-display:"Hahmlet","Noto Serif KR","AppleMyungjo",serif;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",monospace;
+  --f-pen:"Nanum Pen Script","Apple SD Gothic Neo",cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F131B; --sheet:#161C27; --ink:#E7EBF3; --ink-2:#A6AFC2; --ink-3:#717A92;
+  --rule:#283042; --ruling:#243049; --margin:#4A2A30;
+  --accent:#8EA5FF; --accent-ink:#0F131B; --accent-soft:#1C2645;
+  --pen:#FF7377; --pen-soft:#3A1D22;
+  --good:#58CB91; --good-soft:#14301F; --warn:#E5B060; --warn-soft:#33270F;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --paper:#0F131B; --sheet:#161C27; --ink:#E7EBF3; --ink-2:#A6AFC2; --ink-3:#717A92;
+  --rule:#283042; --ruling:#243049; --margin:#4A2A30;
+  --accent:#8EA5FF; --accent-ink:#0F131B; --accent-soft:#1C2645;
+  --pen:#FF7377; --pen-soft:#3A1D22;
+  --good:#58CB91; --good-soft:#14301F; --warn:#E5B060; --warn-soft:#33270F;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--sheet)}
+.inner{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.3;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num,.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* masthead */
+.mast{background:var(--sheet);border-bottom:1px solid var(--rule)}
+.mast .inner{padding-block:20px 14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.mast h1{font-size:clamp(1.5rem,3.4vw,2rem);letter-spacing:-.01em}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;color:var(--ink-2);font-weight:600}
+.sheethead{display:grid;grid-template-columns:repeat(3,auto);border:1px solid var(--ink);font-size:.8rem;min-width:0}
+.sheethead div{padding:5px 10px;border-left:1px solid var(--ink);min-width:0}
+.sheethead div:first-child{border-left:0}
+.sheethead b{display:block;font-size:.68rem;letter-spacing:.06em;color:var(--ink-2);font-weight:600}
+@media (max-width:640px){.sheethead{grid-template-columns:1fr 1fr}.sheethead div:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid var(--ink)}}
+
+/* tabs */
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--sheet);border-bottom:1px solid var(--rule)}
+.tabs .inner{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;display:block;padding:12px 14px 10px;text-decoration:none;color:var(--ink-2);font-weight:500;border-bottom:2px solid transparent}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.tabs a:hover{color:var(--ink)}
+.sync{font-size:.75rem;color:var(--ink-3);margin-left:auto;align-self:center;flex:none;padding-left:12px;white-space:nowrap}
+
+main .inner{padding-block:24px 64px}
+.grid{display:grid;gap:16px}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;box-shadow:var(--shadow);padding:20px;min-width:0}
+.sheet h2{font-size:1.15rem;margin-bottom:10px}
+.muted{color:var(--ink-2)}
+.small{font-size:.85rem}
+.tiny{font-size:.75rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spread{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;justify-content:space-between}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);background:var(--sheet);border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:500;line-height:1.3;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.pen{border-color:var(--pen);color:var(--pen)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
+.btn.sm{padding:5px 10px;font-size:.85rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.on{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+
+/* badges (top-right importance / difficulty) */
+.badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.badge{font-size:.75rem;border:1px solid var(--rule);border-radius:999px;padding:2px 9px;white-space:nowrap;color:var(--ink-2)}
+.badge .st{color:var(--pen);letter-spacing:.05em}
+.badge.dif .st{color:var(--accent)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;padding:2px 8px;border-radius:4px;background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap}
+.chip.gray{background:var(--paper);color:var(--ink-2)}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.pen{background:var(--pen-soft);color:var(--pen)}
+
+/* home */
+.home{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media (max-width:860px){.home{grid-template-columns:minmax(0,1fr)}}
+.struct{display:grid;gap:0;border-top:1px solid var(--rule)}
+.struct div{display:grid;grid-template-columns:5.5rem minmax(0,1fr) auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.struct .k{font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:4px}
+.stat b{display:block;font-family:var(--f-mono);font-size:1.5rem;font-weight:500;line-height:1.2}
+.stat span{font-size:.8rem;color:var(--ink-2)}
+.bar{height:8px;border-radius:4px;background:var(--paper);border:1px solid var(--rule);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.units{display:grid;gap:12px}
+.units .u{display:grid;grid-template-columns:7rem minmax(0,1fr) 5.5rem;gap:10px;align-items:center;font-size:.9rem}
+.next{display:grid;gap:8px}
+.next a{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;text-decoration:none;color:var(--ink)}
+.next a:hover{border-color:var(--accent)}
+
+/* essay */
+.essay{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.essay{grid-template-columns:minmax(0,1fr)}.qlist{display:none}}
+@media (min-width:901px){.qselect{display:none}}
+.qlist{position:sticky;top:calc(env(safe-area-inset-top,0px) + 60px);max-height:calc(100vh - 90px);overflow:auto;padding:12px}
+.filters{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.filters button{border:1px solid var(--rule);background:transparent;border-radius:999px;padding:2px 10px;font-size:.8rem;cursor:pointer;color:var(--ink-2)}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.qitem{display:grid;grid-template-columns:1.8rem minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:8px 6px;border-radius:4px;cursor:pointer;border-bottom:1px solid var(--rule)}
+.qitem:hover{background:var(--paper)}
+.qitem[aria-current="true"]{background:var(--accent-soft)}
+.qitem .n{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3)}
+.qitem .t{font-size:.88rem;line-height:1.35}
+.qitem .s{font-family:var(--f-mono);font-size:.75rem;color:var(--ink-3)}
+.qitem .s.done{color:var(--pen)}
+.qselect select{width:100%;padding:10px;border:1px solid var(--rule);border-radius:6px;background:var(--sheet)}
+.qhead{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.qmeta{font-size:.8rem;color:var(--ink-2);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qtext{font-family:var(--f-display);font-size:1.15rem;font-weight:500;line-height:1.6;margin:6px 0 16px}
+.qtext .pts{font-family:var(--f-body);font-size:.85rem;color:var(--ink-2);font-weight:400;white-space:nowrap}
+.answer{width:100%;min-height:16rem;resize:vertical;border:1px solid var(--rule);border-left:3px solid var(--margin);border-radius:4px;padding:0 14px;
+  line-height:2rem;background-color:var(--sheet);background-image:linear-gradient(to bottom,transparent calc(2rem - 1px),var(--ruling) calc(2rem - 1px));
+  background-size:100% 2rem;background-attachment:local;background-position:0 .2rem;font-size:15px}
+.answer:focus{border-color:var(--accent);border-left-color:var(--margin);outline:none}
+.counter{font-size:.75rem;color:var(--ink-3);text-align:right;margin-top:4px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tip{font-size:.85rem;color:var(--ink-2);background:var(--paper);border-radius:4px;padding:8px 12px;margin-top:12px}
+.block{margin-top:18px;border-top:1px dashed var(--rule);padding-top:16px}
+.block h3{font-size:1rem;margin-bottom:8px}
+.kws{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.kw{border:1px solid var(--rule);background:var(--sheet);border-radius:4px;padding:4px 10px;font-size:.85rem;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.kw .mk{font-family:var(--f-mono);font-weight:500;width:1em;text-align:center}
+.kw.hit{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.kw.miss{color:var(--ink-3)}
+.kw.miss .mk{color:var(--pen)}
+.stamp{font-family:var(--f-pen);color:var(--pen);font-size:2.6rem;line-height:1;display:inline-block;transform:rotate(-4deg);padding:0 4px}
+.stamp small{font-size:1.4rem}
+.scoreline{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.outline{margin:0;padding-left:1.4rem;display:grid;gap:6px}
+.outline li{padding-left:2px}
+.outline li::marker{font-family:var(--f-mono);color:var(--ink-3);font-size:.85em}
+.ai-card{border:1px solid var(--rule);border-radius:6px;padding:14px 16px;background:var(--paper)}
+.ai-card ul{margin:4px 0 8px;padding-left:1.2rem}
+.ai-card h4{margin:10px 0 2px;font-size:.85rem;color:var(--ink-2);font-weight:600}
+.thinking{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.dots::after{content:"";animation:dots 1.2s steps(4,end) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+@media (prefers-reduced-motion:reduce){.dots::after{animation:none;content:"..."}}
+.graph{width:100%;max-width:520px;height:auto;display:block;margin:8px 0}
+.graph text{fill:var(--ink);font-family:var(--f-body);font-size:13px}
+.graph .ax{stroke:var(--ink-2);stroke-width:1.3;fill:none}
+.graph .cv{stroke:var(--ink);stroke-width:1.6}
+.graph .ds{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:4 4}
+.graph .wf{stroke:var(--accent);stroke-width:2.5}
+.graph .ue{stroke:var(--pen);stroke-width:1.6;fill:none}
+.graph .dot{fill:var(--ink)}
+.graph .mk{fill:var(--ink-2)}
+.navq{display:flex;justify-content:space-between;gap:8px;margin-top:20px}
+
+/* calc */
+.typebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-left:1px solid var(--rule);background:var(--sheet);padding:7px 12px;cursor:pointer;font-size:.88rem;color:var(--ink-2)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.scroll{overflow-x:auto;max-width:100%}
+table.data{border-collapse:collapse;font-size:.9rem;margin:8px 0;min-width:100%}
+table.data th,table.data td{border:1px solid var(--rule);padding:6px 10px;text-align:center;white-space:nowrap}
+table.data th{background:var(--paper);font-weight:600;font-size:.82rem}
+table.data td.l{text-align:left}
+table.data .trap{color:var(--ink-2)}
+table.ans td{padding:4px}
+table.ans input{width:7.4rem;border:1px solid var(--rule);border-radius:4px;padding:6px 8px;text-align:right;font-family:var(--f-mono);background:var(--sheet)}
+table.ans input:focus{border-color:var(--accent);outline:none}
+table.ans td.ok input{border-color:var(--good);background:var(--good-soft)}
+table.ans td.no input{border-color:var(--pen);background:var(--pen-soft)}
+table.ans .given{font-family:var(--f-mono);color:var(--ink-2)}
+table.ans .key{display:block;font-family:var(--f-mono);font-size:.75rem;color:var(--pen);margin-top:2px}
+table.ans .na{color:var(--ink-3)}
+.rules{font-size:.82rem;color:var(--ink-2)}
+.steps{display:grid;gap:12px;counter-reset:st;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:8px}
+.steps li::before{counter-increment:st;content:counter(st);font-family:var(--f-mono);width:1.6rem;height:1.6rem;border-radius:50%;border:1px solid var(--ink-3);display:grid;place-items:center;font-size:.8rem;color:var(--ink-2)}
+.steps .f{font-family:var(--f-mono);font-size:.88rem;display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.steps b{font-weight:600}
+.steps .d{display:block}
+
+/* exam */
+.timer{position:sticky;top:calc(env(safe-area-inset-top,0px) + 48px);z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--ink);color:var(--sheet);border-radius:6px;padding:8px 14px;margin-bottom:16px}
+.timer .t{font-family:var(--f-mono);font-size:1.25rem}
+.timer.low{background:var(--pen)}
+.timer .btn{background:var(--sheet);color:var(--ink);border-color:var(--sheet)}
+.qno{font-family:var(--f-display);font-size:1.05rem;font-weight:700}
+.total{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+table.log{border-collapse:collapse;width:100%;font-size:.88rem}
+table.log th,table.log td{border-bottom:1px solid var(--rule);padding:8px 6px;text-align:left;vertical-align:top}
+table.log th{font-size:.78rem;color:var(--ink-2);font-weight:600}
+table.log td.r,table.log th.r{text-align:right;font-family:var(--f-mono)}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--pen-soft);color:var(--pen);border-radius:6px;padding:8px 12px}
+.note{font-size:.85rem;border-left:3px solid var(--warn);background:var(--warn-soft);color:var(--ink);padding:8px 12px;border-radius:0 4px 4px 0}
+footer .inner{padding-block:0 32px;font-size:.78rem;color:var(--ink-3)}
+</style>
+
+<header class="mast">
+  <div class="inner">
+    <div>
+      <p class="eyebrow">경제학입문 · 2026년 2학기 기말</p>
+      <h1>기말 문제풀이</h1>
+    </div>
+    <div class="sheethead" aria-label="시험 정보">
+      <div><b>범위</b>Ⅲ. 거시경제 데이터 p.54–87</div>
+      <div><b>계산</b>명목·실질GDP·디플레이터 1문항</div>
+      <div><b>서술</b>정의 → 근거 → 사례 → 결론</div>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="화면">
+  <div class="inner">
+    <a href="#home" data-route="home">홈</a>
+    <a href="#essay" data-route="essay">서술형</a>
+    <a href="#calc" data-route="calc">GDP 계산</a>
+    <a href="#exam" data-route="exam">모의고사</a>
+    <a href="#log" data-route="log">기록</a>
+    <span class="sync" id="sync">기록: 이 브라우저</span>
+  </div>
+</nav>
+<main><div class="inner" id="view"></div></main>
+<footer><div class="inner">문항과 모범답안은 강의안 「Introduction to Economics」 Ⅲ장(p.54–87)과 기말 대비 핵심정리를 바탕으로 만들었습니다. 키워드 채점은 예상 점수이며 실제 채점과 다를 수 있습니다.</div></footer>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------------- content ---------------- */
+const UNITS = {u1:'국민소득', u2:'물가', u3:'생산과 성장', u4:'실업'};
+
+const GRAPH_MINWAGE = `<svg class="graph" viewBox="0 0 520 336" role="img" aria-label="최저임금제와 실업: 최저임금이 균형임금보다 높으면 L_S − L_D만큼 실업">
+<defs><marker id="mwax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk"/></marker></defs>
+<path class="ax" d="M70 300V34" marker-end="url(#mwax)"/><path class="ax" d="M70 300H472" marker-end="url(#mwax)"/>
+<line class="cv" x1="130" y1="80" x2="430" y2="270"/><line class="cv" x1="130" y1="270" x2="430" y2="80"/>
+<line class="ds" x1="70" y1="175" x2="280" y2="175"/><line class="ds" x1="280" y1="175" x2="280" y2="300"/>
+<line class="ds" x1="209" y1="130" x2="209" y2="300"/><line class="ds" x1="351" y1="130" x2="351" y2="300"/>
+<line class="wf" x1="70" y1="130" x2="452" y2="130"/>
+<path class="ue" d="M209 120V110H351V120"/>
+<circle class="dot" cx="280" cy="175" r="4"/>
+<text x="280" y="100" text-anchor="middle" font-weight="600">초과공급 = 실업</text>
+<text x="58" y="42" text-anchor="end">W</text><text x="480" y="305">L</text><text x="58" y="318" text-anchor="end">O</text>
+<text x="438" y="282" font-weight="600">D</text><text x="438" y="78" font-weight="600">S</text><text x="298" y="180">E</text>
+<text x="62" y="179" text-anchor="end">W*</text><text x="62" y="134" text-anchor="end" font-weight="600">W_F</text>
+<text x="209" y="320" text-anchor="middle">L_D</text><text x="280" y="320" text-anchor="middle">L*</text><text x="351" y="320" text-anchor="middle">L_S</text>
+</svg>`;
+
+const ESSAYS = [
+{id:'gdp-def',u:'u1',short:'GDP의 정의와 일곱 요소',pts:20,imp:3,dif:1,page:'p.55–57',
+ q:'국내총생산(GDP)의 정의를 쓰고, 정의를 이루는 요소들이 각각 무엇을 포함하고 무엇을 제외하는지 사례를 들어 설명하시오.',
+ kw:[['일정 기간','일정기간|일정한기간|1년|분기'],['한 국가(영토 기준)','영토|한국가|한나라|국적'],['생산된(중고 제외)','중고|과거에생산'],['모든(합법 거래)','합법|불법|마약'],['최종재(중간재 제외)','최종|중간재'],['재화와 서비스','서비스|무형'],['시장가치','시장가치|시장가격'],['재고투자','재고'],['귀속·자가소비','귀속|자가소비']],
+ out:['정의: GDP는 일정 기간 동안 한 국가에서 생산된 모든 최종 재화와 서비스의 시장가치이다.',
+  '일정 기간: 보통 1년 또는 1분기. 분기GDP는 설날·추석처럼 계절마다 생산량이 달라 계절조정을 한다.',
+  '한 국가에서: 영토 기준이며 생산자의 국적과 관계없다. 한국인이 소유한 중국 공장의 생산은 중국 GDP에 들어간다.',
+  '생산된: 그 기간에 생산된 것만 포함한다. 과거에 생산된 재화(중고품)의 거래는 제외한다.',
+  '모든: 시장에서 합법적으로 판매된 것 전부. 마약·매춘 같은 불법 거래는 측정이 어려워 제외한다.',
+  '최종: 중간재의 가치는 최종재 가치에 이미 들어 있으므로 제외한다(밀 → 빵이면 빵만). 쓰이지 않고 보관된 중간재는 그해 재고투자로 포함되고, 이듬해 팔리면 재고투자가 줄어 GDP가 감소한다.',
+  '재화와 서비스: 유형의 재화와 무형의 서비스 모두 포함한다(BTS CD와 콘서트 관람료).',
+  '시장가치: 서로 다른 재화를 시장가격으로 합산한다(배 1개 = 사과 2개 값이면 배가 2배로 반영). 귀속 주거서비스는 포함, 자가소비를 위한 생산은 제외한다.'],
+ tip:'일곱 마디를 하나씩 "의미 + 사례"로 쓰면 됩니다. 정의 문장은 한 글자도 틀리지 않게.'},
+{id:'gdp-3sides',u:'u1',short:'GDP의 세 측면과 국민경제 순환',pts:15,imp:2,dif:2,page:'p.54–55',
+ q:'GDP가 생산·소득·지출의 세 측면을 모두 나타내는 이유를 국민경제의 순환(가계와 기업)과 관련지어 설명하시오.',
+ kw:[['구매자와 판매자','구매자|판매자'],['지출 = 누군가의 소득','소득이된다|소득이됨|수입이된다|수입이됨|수입'],['생산물 시장','생산물시장'],['생산요소 시장','생산요소시장'],['가계와 기업','가계'],['임금·이자·지대·이윤','임금|지대|이윤'],['세 방법의 결과 동일','동일|같은gdp|일치|삼면등가']],
+ out:['GDP는 생산된 재화·서비스의 시장가치이자, 구성원의 소득 총액이며, 재화·서비스에 대한 지출 총액이다.',
+  '모든 거래에는 구매자와 판매자가 있어 한 사람의 지출은 다른 사람의 수입이 된다. 피자 10판 × 10,000원이면 지출과 소득이 각각 100,000원 증가한다.',
+  '국민경제의 순환: 가계는 생산물 시장에서 재화·서비스를 사고(지출) 생산요소 시장에 생산요소를 공급한다. 기업은 판매대금을 받아 생산요소 시장에서 임금·이자·지대·이윤을 지불한다(소득).',
+  '따라서 생산물의 시장가치를 합하든, 가계 지출을 합하든, 기업이 지불한 소득을 합하든 같은 GDP가 나온다. 현실에서는 정부가 포함되어 더 복잡하지만 경제 전체로 지출과 소득은 항상 일치한다.'],
+ tip:'순환도(가계·기업, 생산물·생산요소 시장, 실물과 화폐의 반대 방향 흐름)를 간단히 그려 주면 좋습니다.'},
+{id:'gdp-gni',u:'u1',short:'GDP · GNP · GNI의 차이',pts:15,imp:2,dif:1,page:'p.56–57',
+ q:'GDP, GNP, GNI의 차이를 설명하시오.',
+ kw:[['GDP는 영토 기준','영토'],['GNP는 국민 기준','국민'],['GNP 사례(외국인 노동)','중국사람|중국인|외국인'],['국외순수취요소소득','국외순수취요소소득|국외수취요소소득'],['국외지급요소소득','국외지급'],['거주성','거주성|거주자'],['생산요소의 국가 간 이동','생산요소|노동|자본']],
+ out:['GDP: 한 국가의 영토 안에서 생산된 최종 재화·서비스의 시장가치. 생산자의 국적은 묻지 않는다.',
+  'GNP: 한 나라 국민이 생산한 최종 재화·서비스의 시장가치. 중국 사람이 임시로 한국에서 일하면 그 생산은 중국 GNP에 들어간다. 국내 생산은 주로 내국인이 하므로 대부분 GDP와 큰 차이가 없다.',
+  'GNI = GDP + 국외수취요소소득 − 국외지급요소소득 (= GDP + 국외순수취요소소득). 우리 국민(거주자)이 외국에서 번 소득은 더하고 외국인(비거주자)이 국내에서 번 소득은 뺀다.',
+  '국가 간에는 생산물뿐 아니라 노동·자본 같은 생산요소도 이동하므로, GNI는 거주성 기준으로 국민이 벌어들인 임금·이자·배당 등 요소소득을 모두 합한 것이다.'],
+ tip:'"영토 vs 국민"을 첫 문장에 두고 사례 하나씩.'},
+{id:'ni-chain',u:'u1',short:'NNI · NDI · NI의 관계',pts:15,imp:1,dif:2,page:'p.58–60',
+ q:'국민순소득(NNI), 국민처분가능소득(NDI), 국민소득(NI)을 GNI에서 출발하여 차례로 설명하시오.',
+ kw:[['고정자본소모(감가상각)','고정자본소모|감가상각'],['본원소득','본원소득'],['경상이전','경상이전|교포송금|무상원조'],['소비나 저축으로 처분','처분|소비나저축|소비와저축'],['GNDI','gndi|총처분가능|저축률'],['간접세(생산 및 수입세)','간접세|생산및수입세'],['보조금','보조금']],
+ out:['NNI = GNI − 고정자본소모. 생산능력이 유지된 상태의 순수한 가치만 평가하려고 감가상각을 뺀다. 생산활동의 대가이므로 본원소득(PI)이라고도 한다.',
+  'NDI = NNI + 국외순수취경상이전. 교포송금처럼 생산과 무관하게 받은 소득은 더하고 무상원조처럼 지급한 것은 뺀다. 국민경제 전체가 소비나 저축으로 자유롭게 처분할 수 있는 소득이다.',
+  'NDI + 고정자본소모 = 국민총처분가능소득(GNDI). 총저축률과 총투자율 계산에 쓴다.',
+  'NI = NNI − 생산 및 수입세 + 보조금. 간접세는 시장가치를 과대평가하므로 빼고, 보조금은 국민소득을 늘리므로 더한다. NI는 NDI가 아니라 NNI에서 출발한다.',
+  '가계 쪽: PDI = 가계본원소득(PPI) + 순이전소득, PADI = PDI + 사회적 현물이전(무상교육·무상진료).'],
+ tip:'계산은 나오지 않으므로 "무엇을 왜 더하고 빼는지"만 쓰면 됩니다.'},
+{id:'gdp-comp',u:'u1',short:'GDP 구성항목 C+I+G+NX',pts:20,imp:2,dif:1,page:'p.60–61',
+ q:'GDP의 구성항목(C, I, G, NX)을 설명하고 Y = C + I + G + NX가 항상 성립하는 이유를 쓰시오. 재고, 이전지출, 수입품 구매는 각각 어떻게 처리되는가?',
+ kw:[['소비','소비'],['투자','투자'],['정부구입','정부구입|정부의구입'],['순수출(수출−수입)','순수출'],['항등식','항등식|항상성립|반드시'],['신축주택은 투자','신축주택'],['재고는 투자','재고'],['이전지출 제외','이전지출|연금|실업급여'],['수입은 상쇄되어 GDP 불변','포도주|상쇄|변동이없|변하지않|불변']],
+ out:['Y = C + I + G + NX. GDP에 포함된 것은 반드시 네 항목 중 하나에 속하므로 항상 성립하는 항등식(국민소득계정 항등식)이다.',
+  '소비(C): 신축주택 구입을 제외한 가계의 재화(내구재·비내구재)와 서비스 지출.',
+  '투자(I): 새 생산설비와 건축물에 대한 지출, 신축주택 구입. 재고도 투자다. 삼성전자가 컴퓨터를 팔지 않고 쌓아 두면 스스로 산 것으로 보아 투자에 계상하고, 나중에 팔면 재고투자가 줄고 소비가 는다.',
+  '정부구입(G): 중앙·지방정부의 재화·서비스 지출. 국민연금·실업급여 같은 이전지출은 생산과 무관하므로 GDP에 넣지 않는다(정부지출 = G + 이전지출).',
+  '순수출(NX): 수출 − 수입. 프랑스산 포도주를 30,000원에 사면 소비가 30,000원 늘지만 순수출이 30,000원 줄어 GDP는 변하지 않는다.'],
+ tip:'"항등식인 이유" 한 문장을 꼭 넣으세요.'},
+{id:'real-nominal',u:'u1',short:'명목·실질GDP와 디플레이터',pts:15,imp:3,dif:2,page:'p.62–63',
+ q:'명목GDP, 실질GDP, GDP 디플레이터의 개념을 설명하고, 경제성장을 판단할 때 실질GDP를 쓰는 이유를 쓰시오.',
+ kw:[['명목: 그해(경상) 가격','경상가격|현재가격|그해가격|당해'],['실질: 기준연도(불변) 가격','불변가격|기준연도'],['생산량 변동만 반영','생산량'],['가격 변동의 영향 제거','가격변동|가격이상승|가격상승|가격의영향'],['디플레이터 = 명목/실질×100','나눈|명목gdp/실질gdp|명목/실질'],['물가수준 지표','물가수준|물가'],['경제성장은 실질GDP로','경제성장']],
+ out:['명목GDP: 재화·서비스 생산의 가치를 그해 가격(경상가격)으로 계산한 것.',
+  '실질GDP: 기준연도 가격(불변가격)으로 계산한 것. 가격을 고정하므로 실질GDP의 변동은 생산량의 변동만 나타낸다.',
+  'GDP가 전년보다 늘었다면 생산량이 늘었거나 가격이 올랐기 때문이다. 가격변동의 영향을 빼고 생산량을 보여 주는 것이 실질GDP이므로, 경제성장을 말할 때는 대개 실질GDP를 쓴다. 실질GDP는 국민의 필요와 욕구를 충족시키는 능력을 뜻한다.',
+  'GDP 디플레이터 = 명목GDP / 실질GDP × 100. 기준연도에 비해 올해 물가수준이 어느 정도인지를 나타내며, 기준연도에는 100이다.',
+  '예: 쌀·옷 경제에서 2021년 명목 600원, 실질 350원 → 디플레이터 171, 물가상승률 71%.'],
+ tip:'계산 문항과 짝으로 나올 수 있습니다. 공식과 예 한 줄을 붙이면 좋습니다.'},
+{id:'gdp-welfare',u:'u1',short:'GDP와 경제적 후생',pts:10,imp:2,dif:1,page:'p.64',
+ q:'GDP가 경제적 후생의 지표로서 갖는 의미와 한계를 설명하시오.',
+ kw:[['1인당 GDP','1인당'],['총소득이자 총지출','총소득|총지출'],['좋은 삶의 전제조건','전제조건|능력'],['여가','여가'],['환경의 질','환경'],['가사노동(시장 밖)','가사노동|시장밖'],['소득분배','분배']],
+ out:['GDP는 한 경제의 총소득이면서 재화·서비스에 대한 총지출이다. 따라서 1인당 GDP는 평균적인 사람의 소득과 지출을 나타낸다.',
+  'GDP는 삶을 가치 있게 하는 요인들을 직접 포함하지 않지만, 가치 있는 삶을 실현하는 데 필요한 전제조건을 마련할 능력을 나타낸다. 그래서 GDP가 클수록 행복한 생활을 영위하기 쉽다.',
+  '한계: 행복한 삶에 필요한 요소를 모두 포함하지는 않는다. 여가, 환경의 질(환경규제), 시장 밖에서 일어나는 행위(가사노동), 소득분배가 빠진다.'],
+ tip:'의미 2문장 + 한계 4가지 나열이면 충분합니다.'},
+{id:'cpi-steps',u:'u2',short:'CPI 측정 5단계',pts:15,imp:2,dif:1,page:'p.65–66',
+ q:'소비자물가지수(CPI)를 측정하는 5단계 절차를 설명하시오.',
+ kw:[['상품묶음 결정','상품묶음|바구니|바스켓'],['가격 조사','가격조사|가격자료'],['묶음 비용 계산','비용'],['기준연도 선정','기준연도'],['지수 = 비용/기준비용×100','지수'],['인플레이션율(전년 대비)','인플레이션율|전년대비|전년도대비']],
+ out:['1단계 상품묶음 결정: 소비자의 지출행태를 고려해 대표적 소비자가 중요하게 여기는 재화·서비스 묶음을 정한다(쌀 10kg, 옷 5벌).',
+  '2단계 가격 조사: 묶음에 포함된 재화·서비스의 가격을 시점별로 수집한다.',
+  '3단계 상품묶음 비용 계산: 각 시점에서 같은 묶음을 사는 데 드는 비용을 구한다(20원, 35원, 50원).',
+  '4단계 기준연도 선정과 지수 계산: (그해 비용 / 기준연도 비용) × 100 → 100, 175, 250.',
+  '5단계 인플레이션율 계산: CPI의 전년도 대비 상승률 → 75.00%, 42.86%.'],
+ tip:'CPI 계산 문제는 나오지 않습니다. 단계 이름과 한 줄 설명만.'},
+{id:'cpi-bias',u:'u2',short:'CPI 측정상의 문제점 3가지',pts:15,imp:3,dif:2,page:'p.66–67',
+ q:'소비자물가지수(CPI) 측정상의 문제점 세 가지를 설명하시오.',
+ kw:[['고정된 상품묶음','고정'],['대체효과에 의한 왜곡','대체'],['사과·배 사례','사과'],['새로운 상품 미반영','새로운상품|신상품|스마트폰'],['품질변화 미반영','품질'],['생계비 과대평가','과대']],
+ out:['CPI는 생계비 변동을 측정하는 지표이지만 완벽하지 않다. 세 문제 모두 고정된 상품묶음을 가정하는 데서 생긴다.',
+  '대체효과에 의한 왜곡: 상대적으로 비싸진 재화 대신 싼 재화를 사는데, CPI는 전과 같은 양을 산다고 가정하므로 생계비를 과대평가한다. 기준연도에 사과가 싸서 묶음에 많이 넣었는데 다음 해 배가 더 싸지는 경우.',
+  '새로운 상품을 고려하지 않음: 새 상품으로 선택의 폭이 넓어져 같은 생활수준을 더 낮은 비용으로 유지할 수 있지만 반영되지 않는다(스마트폰).',
+  '품질변화가 반영되지 않음: 가격이 같아도 품질이 나빠지면 생계비는 늘고 좋아지면 준다. 품질을 측정하기 어려워 정확히 반영하기 어렵다.'],
+ tip:'"고정된 상품묶음 → 과대평가"를 결론으로 묶어 주세요.'},
+{id:'defl-cpi',u:'u2',short:'GDP 디플레이터와 CPI의 차이',pts:15,imp:3,dif:2,page:'p.67–68',
+ q:'GDP 디플레이터와 소비자물가지수(CPI)의 차이를 두 가지 이상 설명하시오.',
+ kw:[['디플레이터: 국내 생산 모든 재화','국내에서생산|모든재화'],['CPI: 소비자 구입 재화','소비자가구입|소비자'],['굴착기(국내 자본재)','굴착기|자본재'],['수입품 원두커피','원두|수입'],['가중치','가중치'],['CPI 가중치 고정','고정'],['디플레이터 가중치 매년 변화','매년|바뀜|바뀐다|변한다']],
+ out:['두 지표는 비슷하게 움직이지만 차이가 있다. GDP 디플레이터 = 명목GDP / 실질GDP × 100으로 기준연도 대비 올해 물가수준을 나타낸다.',
+  '포함 범위: 디플레이터는 국내에서 생산되는 모든 재화·서비스의 가격을, CPI는 소비자가 구입하는 재화·서비스의 가격만 반영한다. 현대중공업 굴착기 가격 상승은 디플레이터에만, 쿠바산 원두커피(수입품) 가격 상승은 CPI에만 나타난다.',
+  '가중치: CPI는 기준연도 상품묶음으로 고정되어 있지만, 디플레이터는 그해 생산량을 쓰므로 매년 바뀐다.',
+  '모든 가격이 비례적으로 변하면 차이가 문제되지 않지만, 변동폭이 다르면 가중치를 어떻게 주느냐가 인플레이션 측정에 큰 영향을 준다.'],
+ tip:'계산 문항의 디플레이터 결과와 연결해 "같은 자료라도 가중치 때문에 다르다"고 쓰면 좋습니다.'},
+{id:'infl-cost',u:'u2',short:'예상된 인플레이션의 비용 5가지',pts:20,imp:3,dif:1,page:'p.68–71',
+ q:'인플레이션에 관한 오해를 짚고, 예상된 인플레이션의 비용을 다섯 가지로 나누어 설명하시오.',
+ kw:[['오해: 구매력 감소 아님','오해|구매력'],['구두창 비용','구두창'],['메뉴비용','메뉴'],['상대가격 변화','상대가격'],['자원배분의 비효율','자원배분|비효율'],['조세부담의 변화','조세|세금|과세'],['계산단위 비용','계산단위']],
+ out:['오해: 물가가 오르면 노동 같은 생산요소의 대가도 올라 소득이 늘므로, 인플레이션 자체가 실질구매력을 줄이는 것은 아니다. 그래도 실질적 비용은 있다.',
+  '구두창 비용: 현금 보유를 줄이려 은행을 자주 오가는 시간과 불편. 월 50%를 넘는 초인플레이션에서 크다.',
+  '메뉴비용: 가격을 바꾸는 데 드는 비용. 새 목록 인쇄·발송, 광고, 가격 결정, 소비자 불만 대응.',
+  '상대가격 변화와 자원배분의 비효율: 가격이 같은 비율로 오르지 않아 상대가격이 왜곡된다. 연 12% 인플레이션에 1월 메뉴를 고정한 음식점은 상대가격이 매달 1%씩 떨어진다. 선택이 왜곡되어 자원을 최선의 용도에 배분하기 어렵다.',
+  '조세부담의 변화: 세법이 인플레이션을 감안하지 않아 자본이득·이자소득 과세가 과중해진다. 1억 원 토지를 5억 원에 팔았는데 물가가 2배면 실질이득은 3억뿐인데 4억에 과세된다.',
+  '계산단위 비용: 가격 고시와 부채 기록에 쓰이는 화폐의 신뢰도가 떨어져 혼란과 불편이 커진다.'],
+ tip:'중간 4번(10대 원리)처럼 "다섯 가지 → 첫째…다섯째" 형식으로.'},
+{id:'unexpected',u:'u2',short:'예상치 못한 인플레이션·디플레이션',pts:15,imp:2,dif:2,page:'p.71',
+ q:'예상치 못한 인플레이션과 디플레이션이 부의 분배와 경제에 미치는 영향을 설명하시오.',
+ kw:[['채권자','채권자'],['채무자','채무자'],['부의 재분배','재분배'],['실질가치 하락','실질가치|실질'],['대출 사례(1,070만 원)','1070|1,070|대출'],['디플레이션 = 물가 하락','디플레이션'],['총수요 감소·실업','총수요|실업'],['일본 사례','일본']],
+ out:['예상치 못한 인플레이션은 채권자로부터 채무자에게 부를 자의적으로 재분배한다. 채무자는 예상보다 낮은 실질가치로 원리금을 갚아 이득을 보고 채권자는 손실을 본다.',
+  '예: 1,000만 원을 기대인플레이션 5% 기준 이자율 7%로 빌려 1년 뒤 1,070만 원을 갚는데, 물가가 예상치 못하게 7% 오르면 실질적으로 0% 이자율로 빌린 셈이다.',
+  '인플레이션율이 높을수록 변덕스럽고 불확실해 이 비용이 더 중요해진다.',
+  '디플레이션은 물가수준이 하락하는 현상(인플레이션율 < 0). 재화·서비스 수요가 크게 줄 때 나타나기 쉽고, 총수요 감소가 소득 감소와 실업 증가로 이어진다(일본 1998–2012년 물가 4% 하락).',
+  '예상치 못한 디플레이션은 반대로 채무자로부터 채권자에게 부를 재분배한다.'],
+ tip:'재분배 방향(누가 이득, 누가 손실)을 정확히.'},
+{id:'infl-tax',u:'u2',short:'인플레이션과 조세 왜곡',pts:15,imp:2,dif:3,page:'p.70–71',
+ q:'인플레이션이 자본이득과 이자소득에 대한 조세부담을 어떻게 바꾸는지 예를 들어 설명하시오.',
+ kw:[['자본이득 과대평가','과대|자본이득'],['토지 사례(명목 4억·실질 3억)','4억|3억'],['명목이자율 = 실질 + 인플레이션','명목이자율'],['세후 실질이자율','세후'],['저축 유인 감소','저축'],['성장률 저하','성장'],['조세의 인플레이션 연동','연동']],
+ out:['세법은 인플레이션을 감안하지 않는 경우가 많아, 인플레이션은 자본이득과 이자소득의 조세부담을 키운다.',
+  '자본이득: 2000년 1억 원에 산 토지를 2020년 5억 원에 팔면 명목 이득 4억에 양도소득세가 붙는다. 그동안 물가가 2배가 되었다면 2000년 1억 원은 2020년 2억 원의 구매력이므로 실질 이득은 3억이다. 인플레이션이 자본이득을 과대평가한다.',
+  '이자소득: 명목이자율 = 실질이자율 + 인플레이션율인데 세금은 명목이자 전체에 붙는다. 실질 4%, 세율 25%라면 물가가 안정된 경제는 세후 실질이자율 3%, 인플레이션 8% 경제는 명목 12% − 세금 3% = 세후 명목 9%, 세후 실질 1%.',
+  '결과: 저축에 대한 유인이 줄어 경제성장률이 낮아진다. 해법은 조세를 인플레이션에 연동하는 것이다.'],
+ tip:'표의 숫자를 그대로 쓰면 설득력이 올라갑니다.'},
+{id:'productivity',u:'u3',short:'생산성과 결정변수 4가지',pts:20,imp:3,dif:1,page:'p.72–76',
+ q:'생산성의 의미를 쓰고, 생산성을 결정하는 네 가지 변수를 Robinson Crusoe의 예를 들어 설명하시오.',
+ kw:[['노동 한 단위당 생산량','단위당|시간당'],['생활수준 = 생산성','생활수준'],['물적자본','물적자본'],['인적자본','인적자본'],['자연자원','자연자원'],['기술지식','기술지식'],['Crusoe 사례','크루소|crusoe|낚싯대|물고기|미끼']],
+ out:['생산성은 노동 투입량 한 단위당 재화·서비스의 생산량이다. 한 경제의 소득은 생산량과 같으므로 국가 간·시점 간 생활수준 차이는 생산성 차이에서 나온다. Crusoe는 자신이 생산한 것만 소비하므로 생활수준이 곧 생산성이다.',
+  '1인당 물적자본: 생산에 투입되는 설비. 과거에 생산된 생산물이 다시 생산요소로 쓰인다(낚싯대를 더 많이 가짐, 목수의 연장).',
+  '1인당 인적자본: 교육·훈련·경험으로 얻는 지식과 기술. 눈에 보이지 않지만 역시 생산된다(고기 잡는 방법을 배움).',
+  '1인당 자연자원: 토지·하천·광물 등. 재생가능/재생불능 자원. 많아야만 부유해지는 것은 아니다(한국·일본은 수입해 가공·수출).',
+  '기술지식: 재화·서비스를 생산하는 최선의 방법에 대한 사회의 이해(더 좋은 미끼). 공동지식(Ford system), 소유권이 한정된 기술(코카콜라), 특허. 기술지식이 교과서의 질이라면 인적자본은 그것을 배우는 데 투자한 시간이다.'],
+ tip:'네 변수마다 Crusoe 예를 괄호로 붙이면 구조가 깔끔해집니다.'},
+{id:'prod-fn',u:'u3',short:'생산함수와 규모수익불변',pts:15,imp:2,dif:3,page:'p.76–77',
+ q:'생산함수와 규모에 대한 수익불변을 설명하고, 이를 이용해 생산성이 결정되는 방식을 식으로 나타내시오.',
+ kw:[['Y = A·F(L, K, H, N)','af(|a·f|f(l'],['규모에 대한 수익불변','수익불변'],['모든 요소 2배 → 생산 2배','2배|두배'],['z = 1/L 대입','1/l'],['Y/L = 생산성','y/l'],['1인당 요소(K/L, H/L, N/L)','k/l|h/l|n/l'],['기술수준 A','기술']],
+ out:['생산함수: 생산에 투입되는 요소의 양과 생산량 사이의 관계. Y = A·F(L, K, H, N). L 노동, K 물적자본, H 인적자본, N 자연자원, A 생산기술.',
+  '요소를 더 많이 투입하면 생산량이 늘고, A가 향상되면 같은 요소로 더 많이 생산한다.',
+  '규모에 대한 수익불변: 모든 요소를 같은 비율로 늘리면 생산량도 같은 비율로 는다(2배 → 2배). z > 0에 대해 zY = A·F(zL, zK, zH, zN).',
+  'z = 1/L을 대입하면 Y/L = A·F(1, K/L, H/L, N/L). Y/L은 노동자 1인당 생산량, 즉 생산성이다.',
+  '따라서 생산성은 노동자 1인당 물적자본, 1인당 인적자본, 1인당 자연자원, 기술수준 A로 결정되며, 결정변수 4가지가 생산함수에 요약되어 있다.'],
+ tip:'식 세 줄(정의 → 수익불변 → 1/L 대입)을 순서대로.'},
+{id:'diminish',u:'u3',short:'수확체감과 따라잡기 효과',pts:15,imp:2,dif:2,page:'p.77–79',
+ q:'수확체감의 법칙과 따라잡기 효과를 설명하고, 저축률을 높이는 정책의 효과와 연결하여 서술하시오.',
+ kw:[['수확체감의 법칙','수확체감'],['추가 생산량 감소','증가분이감소|작아|줄어'],['저축률 상승 → 자본 축적','저축'],['높은 성장률은 일시적','일시적'],['장기에는 둔화','둔화|장기'],['따라잡기 효과','따라잡기|catch'],['가난한 나라가 더 빨리','가난한'],['일본·인도네시아 사례','인도네시아']],
+ out:['수확체감의 법칙: 생산요소 투입량이 늘수록 추가 투입에 따른 생산량 증가분이 줄어든다. 오븐이 이미 충분한 피자가게는 오븐을 더 사도 생산이 크게 늘지 않는다.',
+  '저축률을 높이면 소비재 대신 자본재 생산에 자원이 투입되어 자본이 축적되고 생산성과 GDP 성장률이 높아진다.',
+  '그러나 자본에 대해 수확체감하므로 높은 성장률은 일시적으로만 유지되고, 장기적으로 생산성과 GDP 증가율은 점차 둔화된다(다만 장기에 이르는 데 오랜 시간이 걸린다).',
+  '따라잡기 효과: 다른 조건이 같으면 가난한 상태에서 출발한 나라가 더 빨리 성장한다. 기본 장비도 없어 조금만 투자해도 생산성이 크게 오르기 때문이다.',
+  '예: 일본과 인도네시아는 투자율이 27–30%로 비슷하지만 성장률은 인도네시아가 약 4%p 높았다. 1991년 일본은 부유했고 인도네시아는 상대적으로 가난했다.'],
+ tip:'"수확체감 → 일시적 → 따라잡기" 인과 사슬로.'},
+{id:'growth-policy',u:'u3',short:'경제성장을 위한 정부정책',pts:20,imp:3,dif:2,page:'p.77–82',
+ q:'경제성장을 위한 정부정책을 다섯 가지 이상 설명하시오.',
+ kw:[['저축과 투자','저축'],['해외로부터의 투자','직접투자|포트폴리오|해외|외국인'],['교육(인적자본)','교육'],['외부효과','외부효과'],['건강과 영양','건강|영양'],['재산권과 정치적 안정','재산권|정치'],['자유무역(대외지향)','자유무역|대외지향|무역'],['연구·개발과 특허','연구|특허|r&d'],['인구증가','인구']],
+ out:['생활수준은 생산성이, 생산성은 1인당 물적자본·인적자본·자연자원·기술지식이 좌우하므로 정부는 정책으로 이를 높일 수 있다.',
+  '저축과 투자: 현재 소비를 줄여(기회비용) 자본을 늘린다. 투자율과 성장률은 강한 상관관계가 있다(중국 투자율 40.8% → 성장률 9.3%).',
+  '해외로부터의 투자: 외국인 직접투자(롯데제과의 중국 공장)와 포트폴리오투자. 이윤 일부가 밖으로 나가 GNP가 GDP보다 작지만 자본·생산·실질임금이 늘고 최신기술도 들어온다.',
+  '교육: 인적자본 투자. 기회비용은 포기한 임금. 긍정적 외부효과가 있어 사회적 이익이 개인의 이익보다 크다.',
+  '건강과 영양: 건강한 노동자의 생산성이 높다.',
+  '재산권과 정치적 안정: 시장경제의 전제조건. 법원이 재산권을 보호하고, 쿠데타 같은 정치적 불안은 재산권을 위협한다.',
+  '자유무역: 대내지향(북한)보다 대외지향 정책(한국·싱가포르·대만)이 바람직하다. 무역은 기술진보와 같은 역할을 한다.',
+  '연구·개발: 기술지식은 공공재 성격이라 특허로 연구·개발 유인을 제공한다.',
+  '인구증가: 1인당 자본을 희석하고 교육 부담을 늘려 1인당 GDP를 낮추지만, 기술진보를 이끌 사람도 늘린다는 주장도 있다(Kremer, 1993).'],
+ tip:'정책마다 "무엇을 늘리는가(물적·인적자본, 기술)"를 붙이세요.'},
+{id:'unemp-measure',u:'u4',short:'실업률·경제활동참가율과 통계의 한계',pts:15,imp:2,dif:1,page:'p.83–85',
+ q:'실업률과 경제활동참가율을 정의하고, 실업률 통계가 부정확할 수 있는 이유를 설명하시오.',
+ kw:[['실업률 = U/L','u/l|실업자/경제활동인구|실업자를경제활동인구|실업자가차지'],['경제활동인구 = 취업자 + 실업자','취업자'],['15세 이상 생산가능인구','15세|생산가능'],['비경제활동인구','비경제활동'],['참가율 = L/P','l/p|참가율'],['실망실업자','실망실업자|포기'],['실업자 지원 혜택','지원|혜택'],['오쿤의 법칙','오쿤']],
+ out:['실업률 = 실업자(U) / 경제활동인구(L) × 100. 경제활동인구는 취업자(E)와 실업자(U)의 합이다.',
+  '생산가능연령인구(15세 이상, P) = 경제활동인구(L) + 비경제활동인구(NL). 비경제활동인구는 연로자, 전업주부, 학생처럼 일하려는 의사가 없는 사람이다.',
+  '경제활동참가율 = L / P × 100. 2025년 실업률 833/28,922 = 2.88%, 참가율 28,922/45,260 = 63.90%.',
+  '부정확성: 실업자와 비경제활동인구를 구별하기 어렵다. 구직을 열심히 하지 않으면서 실업자 지원 혜택을 받으려 실업자로 보고된 사람(실업률 과대), 구직을 포기한 실망실업자(실제로는 실업자인데 비경활로 분류, 과소)가 있다. 그래도 실직 상태를 보여 주는 유용한 척도다.',
+  '오쿤의 법칙: 실업률과 경제성장률은 음(−)의 관계.'],
+ tip:'실업률 계산은 출제되지 않지만 정의식은 써 주세요.'},
+{id:'unemp-types',u:'u4',short:'자연·경기적·마찰적·구조적 실업',pts:15,imp:2,dif:2,page:'p.83–85',
+ q:'자연실업률과 경기적 실업, 마찰적 실업과 구조적 실업을 구분하여 설명하시오.',
+ kw:[['자연실업률','자연실업률'],['정상적 실업률','정상적|사라지지'],['경기적 실업','경기적'],['단기 경기변동','단기|경기변동'],['마찰적 실업','마찰적'],['직장 찾는 시간','시간이걸|맞는직장|탐색'],['구조적 실업','구조적'],['일자리 < 구직자','일자리의수|일자리수|적어서'],['원인: 최저임금·노조·효율성임금','최저임금|노동조합|노조|효율성임금']],
+ out:['자연실업률: 경제의 정상적인 실업률, 장기적으로 사라지지 않는 실업률. 한국은 2005년 이후 3.41%로 추산된다.',
+  '경기적 실업: 실제 실업률이 자연실업률을 중심으로 매년 오르내리는 현상. 단기 경기변동과 밀접하다.',
+  '마찰적 실업: 구직자가 자신에게 가장 잘 맞는 직장을 찾는 데 시간이 걸려 생기는 비교적 짧은 실업.',
+  '구조적 실업: 노동시장에서 제공되는 일자리 수가 구직자 수보다 적어 생기는 오래 지속되는 실업. 최저임금제, 노동조합, 효율성임금 때문에 생긴다.',
+  '이상적 노동시장에서는 임금이 조정되어 모두 고용되겠지만, 호황에도 실업률은 0이 되지 않고 자연실업률을 중심으로 움직인다.'],
+ tip:'두 쌍(장기·단기 / 짧은·긴)으로 나눠 대비하면 읽기 쉽습니다.'},
+{id:'minwage',u:'u4',short:'최저임금제와 실업 (그래프)',pts:20,imp:3,dif:2,page:'p.85–86',graph:true,
+ q:'최저임금제가 실업을 발생시키는 과정을 노동시장 그래프를 그려 설명하시오.',
+ kw:[['축: 임금 W, 노동량 L','임금|w'],['균형임금 W*','균형임금|w*'],['균형 고용량 L*','l*'],['최저임금 W_F','최저임금|wf'],['균형보다 높게 설정','높게|높은'],['공급량 증가(L_S)','공급량|ls'],['수요량 감소(L_D)','수요량|ld'],['초과공급 = 실업','초과공급'],['비숙련·비정규 노동자','비숙련|미숙련|비정규']],
+ out:['(그래프) 세로축 임금 W, 가로축 노동량 L. 우하향 노동수요곡선 D, 우상향 노동공급곡선 S, 균형점 E.',
+  '첫째, 균형임금 W*에서 노동의 수요량과 공급량은 L*로 일치한다.',
+  '둘째, 최저임금 W_F가 W*보다 높게 설정되면 노동 공급량은 L_S로 증가하고 수요량은 L_D로 감소한다.',
+  '셋째, (L_S − L_D)만큼 노동의 초과공급, 즉 실업이 발생한다.',
+  '대부분의 노동자는 최저임금보다 높은 임금을 받으므로 최저임금제가 실업의 주된 원인은 아니며, 비숙련·비정규직 노동자에게 실질적 영향을 준다. 임금이 어떤 이유로든 균형보다 높게 유지되면 실업이 생긴다(2026년 시간급 10,320원).'],
+ tip:'그래프에 W*, W_F, L_D, L*, L_S, E와 초과공급 구간을 모두 표기하세요. 중간 2번처럼 첫째·둘째·셋째로.'},
+{id:'eff-wage',u:'u4',short:'노동조합과 효율성임금',pts:15,imp:2,dif:1,page:'p.86–87',
+ q:'노동조합과 효율성임금이 실업을 낳는 이유를 설명하고, 기업이 효율성임금을 지급하는 이유 네 가지를 쓰시오.',
+ kw:[['단체교섭','단체교섭'],['파업','파업'],['균형보다 높은 임금','균형임금보다높|균형보다높|균형임금보다'],['기업 스스로 지급','스스로|이득'],['건강','건강|영양'],['이직','이직'],['노동열의','열의|열심히'],['자질','자질|우수']],
+ out:['노동조합은 임금과 노동조건을 고용주와 단체교섭하고, 합의가 안 되면 파업한다. 파업 위기의 기업은 균형보다 높은 임금을 주게 되어 공급량은 늘고 수요량은 줄어 실업이 생긴다.',
+  '효율성임금: 노동자의 생산성을 높이기 위해 기업 스스로 균형임금보다 높은 임금을 지급하는 것. 최저임금·노조는 임금을 낮출 수 없는 것이고, 효율성임금은 높은 임금이 이득이라 낮추지 않는 것이다.',
+  '이유 ① 건강: 저개발국 노동자는 영양을 더 섭취해 건강해지고 생산성이 오른다.',
+  '이유 ② 이직: 임금이 높을수록 그만두려는 유인이 줄어 이직이 준다.',
+  '이유 ③ 노동열의: 해고되지 않으려고 열심히 일한다.',
+  '이유 ④ 자질: 신규 채용 때 우수한 노동자가 지원할 가능성이 높아진다.'],
+ tip:'"못 낮춘다(최저임금·노조) vs 안 낮춘다(효율성임금)" 대비가 포인트.'},
+{id:'job-search',u:'u4',short:'직업탐색과 탐색실업',pts:10,imp:1,dif:1,page:'p.87',
+ q:'직업탐색과 탐색실업을 설명하고, 탐색실업을 줄이는 정책과 실업보험의 효과를 쓰시오.',
+ kw:[['직업탐색','직업탐색'],['정보 전달이 느림','정보'],['불가피','불가피'],['고용촉진기관','고용촉진|연결'],['공공직업훈련','직업훈련|훈련'],['실업보험은 탐색실업 증가','실업보험']],
+ out:['직업탐색은 노동자가 자신의 적성에 맞는 직업을 찾는 과정이다. 취향과 기술이 다르고 일자리 정보가 느리게 전달되어 일시적인 실업(탐색실업)이 생기며, 경제는 늘 변하므로 불가피하다.',
+  '고용촉진기관이 구직자와 기업을 연결하거나 공공직업훈련으로 다른 직종으로 옮기도록 도우면 탐색 시간을 줄여 탐색실업을 줄일 수 있다.',
+  '실업보험은 그 의도와 달리 탐색실업을 증가시키는 결과를 낳는다.'],
+ tip:'짧은 문항. 세 문장이면 충분합니다.'}
+];
+ESSAYS.forEach((q,i)=>{q.no=i+1;});
+const EBY = Object.fromEntries(ESSAYS.map(q=>[q.id,q]));
+
+/* ---------------- helpers ---------------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n,d=0)=>Number(n).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const stars = n => '★'.repeat(n)+'☆'.repeat(3-n);
+const rint = (a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pickN = (arr,n)=>{const a=[...arr],o=[];while(o.length<n&&a.length)o.push(a.splice(rint(0,a.length-1),1)[0]);return o;};
+const wpick = items=>{const t=items.reduce((s,x)=>s+x[1],0);let r=Math.random()*t;for(const [v,w] of items){if((r-=w)<0)return v;}return items[0][0];};
+const sum = (a,f)=>a.reduce((s,x)=>s+f(x),0);
+const norm = s => String(s).toLowerCase().replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/_/g,'').replace(/[·ㆍ]/g,'');
+const pct = (a,b)=> b ? Math.round(a/b*100) : 0;
+const r1 = x=>Math.round(x*10)/10, r2 = x=>Math.round(x*100)/100;
+const when = ts => { if(!ts) return ''; const d=new Date(ts); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+const badges = q => `<div class="badges"><span class="badge imp">중요 <span class="st">${stars(q.imp)}</span></span><span class="badge dif">난도 <span class="st">${stars(q.dif)}</span></span></div>`;
+
+/* ---------------- state & sync ---------------- */
+const LS_KEY='econ-final-v1', UI_KEY='econ-final-ui';
+const blank = ()=>({v:1,updatedAt:0,essays:{},calc:{attempts:0,perfect:0,byType:{},recent:[]},exams:[]});
+let S = blank();
+try{const raw=localStorage.getItem(LS_KEY); if(raw){S=Object.assign(blank(),JSON.parse(raw));}}catch(e){}
+let UI = {essay:'gdp-def',filter:'all',calcType:'t1'};
+try{const raw=localStorage.getItem(UI_KEY); if(raw)Object.assign(UI,JSON.parse(raw));}catch(e){}
+const saveUI = ()=>{try{localStorage.setItem(UI_KEY,JSON.stringify(UI));}catch(e){}};
+let dbRef=null, saveTimer=null, writing=false, again=false;
+function setSync(mode){const el=$('#sync'); if(!el)return; el.textContent = mode==='account' ? '기록: 계정에 저장' : mode==='err' ? '기록: 이 브라우저 (계정 저장 실패)' : '기록: 이 브라우저';}
+function touch(){S.updatedAt=Date.now(); try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){} clearTimeout(saveTimer); saveTimer=setTimeout(flush,1200);}
+async function flush(){ if(!dbRef)return; if(writing){again=true;return;} writing=true;
+  try{await dbRef.set(JSON.parse(JSON.stringify(S))); setSync('account');}catch(e){setSync('err');}
+  finally{writing=false; if(again){again=false; flush();}}}
+async function initSync(){
+  const C = window.claude; if(!C || typeof C.use!=='function') return;
+  try{
+    const [db,user]=await Promise.all([C.use('db'),C.use('user')]);
+    if(!db||!user) return;
+    const id=await user.id(); if(!id) return;
+    const ref=db.doc('data/users/'+id+'/progress');
+    const snap=await Promise.race([ref.get(),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),10000))]);
+    dbRef=ref; setSync('account');
+    const remote = snap.exists ? snap.data() : null;
+    if(remote && (remote.updatedAt||0) > (S.updatedAt||0)){
+      S=Object.assign(blank(),JSON.parse(JSON.stringify(remote)));
+      try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}
+      if(!(document.activeElement && document.activeElement.tagName==='TEXTAREA')) render();
+    } else if(S.updatedAt && (!remote || (S.updatedAt > (remote.updatedAt||0)))) flush();
+  }catch(e){ setSync(dbRef?'err':'local'); }
+}
+
+/* ---------------- AI grading (sample) ---------------- */
+let sampleFn=null, aiOff=false;
+function aiAvailable(){return !!sampleFn && !aiOff;}
+function initSample(){const C=window.claude; if(!C||typeof C.use!=='function')return;
+  C.use('sample').then(s=>{sampleFn=s; $$('.ai-only').forEach(b=>b.hidden=!aiAvailable());}).catch(()=>{});}
+function aiPrompt(q,ans){
+  return `당신은 대학 「경제학입문」 기말시험 채점자입니다. 아래 서술형 문항의 학생 답안을 모범답안 골격과 채점 키워드에 비추어 채점하세요.
+이 교수의 채점 경향: 정의 → 근거/과정 → 강의안 사례 → 결론 구조를 선호하고, 핵심 개념을 정확한 용어로 썼는지 봅니다. 부분점수를 주되, 키워드가 있어도 설명이 틀리면 감점합니다. 그래프 문항은 답안에 그래프를 설명한 문장만 보고 판단하세요.
+
+[문항] ${q.q}
+[배점] ${q.pts}점
+[모범답안 골격]
+${q.out.map((s,i)=>`${i+1}. ${s}`).join('\n')}
+[채점 키워드] ${q.kw.map(k=>k[0]).join(', ')}
+
+[학생 답안 시작]
+${ans}
+[학생 답안 끝]
+
+JSON 하나로만 답하세요. 형식:
+{"score": 0~${q.pts} 사이 정수, "verdict": "한 문장 총평", "good": ["잘 쓴 점", 최대 3개], "missing": ["빠진 내용", 최대 4개], "wrong": ["틀렸거나 부정확한 서술", 최대 3개, 없으면 빈 배열], "fix": "점수를 올리려면 덧붙일 한두 문장 예시"}`;
+}
+function aiErrText(code){
+  if(code==='cancelled') return '채점을 멈췄습니다.';
+  if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(code)){aiOff=true; $$('.ai-only').forEach(b=>b.hidden=true); return '이 화면에서는 AI 채점을 쓸 수 없습니다. 키워드 채점을 이용하세요.';}
+  if(code==='rate_limited') return '요청이 몰려 있습니다. 잠시 뒤 다시 눌러 주세요.';
+  if(code==='session_expired') return '다시 로그인한 뒤 눌러 주세요.';
+  if(code==='invalid_json') return '채점 결과를 읽지 못했습니다. 다시 눌러 주세요.';
+  if(code==='refused'||code==='empty_completion') return '이 답안은 채점하지 못했습니다. 답안을 조금 고쳐 다시 시도하세요.';
+  if(code==='prompt_too_large') return '답안이 너무 깁니다. 줄여서 다시 시도하세요.';
+  return '연결이 끊겼습니다. 다시 눌러 주세요.';
+}
+function aiCardHTML(r,q){
+  const li = a => (Array.isArray(a)&&a.length) ? `<ul>${a.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="small muted">없음</p>';
+  return `<div class="ai-card"><div class="scoreline"><span class="stamp">${esc(r.score)}<small>/${q.pts}</small></span><p><b>AI 채점</b> <span class="tiny muted">${when(r.at)}</span><br>${esc(r.verdict||'')}</p></div>
+  <h4>잘 쓴 점</h4>${li(r.good)}<h4>빠진 내용</h4>${li(r.missing)}<h4>부정확한 서술</h4>${li(r.wrong)}
+  ${r.fix?`<h4>덧붙일 문장</h4><p>${esc(r.fix)}</p>`:''}</div>`;
+}
+async function runAI(q,ans,box,onDone){
+  if(!aiAvailable()) return;
+  if(!ans.trim()){box.innerHTML='<p class="note">답안을 먼저 작성하세요.</p>';return;}
+  const ctl=new AbortController();
+  box.innerHTML=`<div class="ai-card thinking"><span>Claude가 답안을 읽고 있습니다<span class="dots"></span></span><button class="btn sm" type="button">중지</button></div>`;
+  box.querySelector('button').onclick=()=>ctl.abort();
+  try{
+    const r=await sampleFn.json(aiPrompt(q,ans),{signal:ctl.signal});
+    let sc=Math.round(Number(r && r.score)); if(!isFinite(sc)) throw {code:'invalid_json'};
+    sc=Math.max(0,Math.min(q.pts,sc));
+    const rec={score:sc,max:q.pts,at:Date.now(),verdict:String(r.verdict||''),good:(r.good||[]).map(String),missing:(r.missing||[]).map(String),wrong:(r.wrong||[]).map(String),fix:String(r.fix||'')};
+    box.innerHTML=aiCardHTML(rec,q); onDone&&onDone(rec);
+  }catch(e){ box.innerHTML=`<p class="note">${esc(aiErrText(e&&e.code))}</p>`; }
+}
+
+/* ---------------- keyword grading ---------------- */
+function autoHits(q,ans){const a=norm(ans); return q.kw.map(([_,v])=>v.split('|').some(x=>x&&a.includes(norm(x))));}
+function kwState(q,ans,ov){const auto=autoHits(q,ans); return auto.map((h,i)=> (ov && i in ov) ? ov[i] : h);}
+function kwScore(q,checked){return Math.round(q.pts*checked.filter(Boolean).length/q.kw.length);}
+function kwBlockHTML(q,checked,scope){
+  const sc=kwScore(q,checked);
+  return `<div class="scoreline"><span class="stamp">${sc}<small>/${q.pts}</small></span><p class="small muted">키워드 ${checked.filter(Boolean).length}/${q.kw.length}개 확인. 자동 판정이 틀렸으면 칩을 눌러 고치세요.</p></div>
+  <div class="kws">${q.kw.map((k,i)=>`<button type="button" class="kw ${checked[i]?'hit':'miss'}" data-act="kw" data-scope="${scope}" data-q="${q.id}" data-i="${i}" aria-pressed="${checked[i]}"><span class="mk">${checked[i]?'✓':'✗'}</span>${esc(k[0])}</button>`).join('')}</div>`;
+}
+function modelHTML(q){
+  return `<div class="block"><h3>모범답안 골격</h3>${q.graph?GRAPH_MINWAGE:''}<ol class="outline">${q.out.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="tip">${esc(q.tip)}</p></div>`;
+}
+const erec = id => (S.essays[id] ||= {ans:'',ov:{},self:null,ai:null,flag:false});
+function latestScore(id){const r=S.essays[id]; if(!r)return null; const a=r.ai, s=r.self; if(a&&(!s||a.at>=s.at))return a; return s||null;}
+
+/* ---------------- GDP calculation ---------------- */
+const GOODS=[['쌀','kg'],['옷','벌'],['커피','잔'],['빵','개'],['사과','개'],['책','권'],['우유','L'],['신발','켤레'],['라면','봉지'],['볼펜','자루']];
+const FINALS=[{name:'사과',unit:'개',p:[2,4],q:[4,8],qs:10,big:false},{name:'TV',unit:'대',p:[8,15],ps:10,q:[2,5],qs:1,big:true},{name:'이발',unit:'회',p:[10,20],q:[8,15],qs:1,big:false},{name:'운동화',unit:'켤레',p:[3,6],ps:10,q:[3,8],qs:1,big:true},{name:'커피',unit:'잔',p:[3,6],q:[3,6],qs:10,big:false},{name:'스마트폰',unit:'대',p:[9,15],ps:10,q:[2,4],qs:1,big:true}];
+const TRAPS=[{name:'밀가루',note:'전량 제과점에 판매',why:'중간재이므로 제외합니다. 밀가루 가치는 빵 가격에 이미 들어 있습니다.',unit:'kg',p:[1,2],q:[10,20],qs:10},
+  {name:'원두',note:'전량 카페에 판매',why:'중간재이므로 제외합니다. 원두 가치는 커피 한 잔 가격에 이미 들어 있습니다.',unit:'kg',p:[2,4],q:[5,10],qs:10},
+  {name:'철강',note:'전량 자동차 회사에 판매',why:'중간재이므로 제외합니다. 철강 가치는 자동차 가격에 이미 들어 있습니다.',unit:'톤',p:[3,5],q:[2,6],qs:10},
+  {name:'중고 노트북',note:'개인 간 중고 거래',why:'과거에 생산된 재화의 거래이므로 제외합니다.',unit:'대',p:[3,6],ps:10,q:[2,4],qs:1}];
+const TYPE_NAMES={t1:'기본형',t2:'기준연도 변경',t3:'역산',t4:'재화 셋 + 함정'};
+const TYPE_DESC={t1:'2재화 3개년, 기준연도는 첫해',t2:'기준연도가 가운데 해',t3:'명목GDP와 디플레이터로 실질GDP 구하기',t4:'가격 하락 재화와 GDP에서 빼야 할 항목이 섞인 표'};
+
+function genT12(type){
+  const y0=rint(2021,2024), base = type==='t2'?1:0;
+  const goods=pickN(GOODS,2).map(([name,unit])=>{
+    const p0=rint(1,5),p1=p0+rint(0,2),p2=p1+rint(0,2);
+    const q0=rint(5,20)*10,q1=q0+rint(0,6)*10,q2=q1+rint(0,6)*10;
+    return {name,unit,P:[p0,p1,p2],Q:[q0,q1,q2]};
+  });
+  if(goods.every(g=>g.P[1]===g.P[0])){goods[0].P[1]++;goods[0].P[2]++;}
+  if(goods.every(g=>g.P[2]===g.P[1])){goods[1].P[2]++;}
+  if(goods.every(g=>g.Q[1]===g.Q[0])) goods[0].Q[1]+=10, goods[0].Q[2]+=10;
+  return {type,years:[y0,y0+1,y0+2],base,goods};
+}
+function genT3(){
+  const y1=rint(2024,2026);
+  const D0=100+rint(0,6)*5, D1=D0+rint(1,2)*5, R0=rint(50,80)*20, R1=R0+rint(1,5)*20;
+  return {type:'t3',years:[y1-1,y1],N:[R0*D0/100,R1*D1/100],D:[D0,D1]};
+}
+function genT4(){
+  const y0=rint(2023,2025);
+  const fs=pickN(FINALS,3); const dropIdx = Math.max(0, fs.findIndex(f=>f.big));
+  const goods=fs.map((f,i)=>{
+    const ps=f.ps||1, p0=rint(f.p[0],f.p[1])*ps;
+    const p1 = i===dropIdx ? Math.max(ps, p0 - rint(1,3)*ps) : p0 + rint(1,2)*(ps===1?1:ps/2);
+    const q0=rint(f.q[0],f.q[1])*f.qs, q1=q0+rint(0,2)*f.qs;
+    return {name:f.name,unit:f.unit,P:[p0,p1],Q:[q0,q1]};
+  });
+  const t=TRAPS[rint(0,TRAPS.length-1)], tps=t.ps||1;
+  const tp=rint(t.p[0],t.p[1])*tps, tq=rint(t.q[0],t.q[1])*t.qs;
+  return {type:'t4',years:[y0,y0+1],base:0,goods,trap:{...t,P:[tp,tp+(t.ps?0:rint(0,1))],Q:[tq,tq]}};
+}
+function genProblem(type){return type==='t3'?genT3():type==='t4'?genT4():genT12(type);}
+const EXAMPLES={
+  ex1:{label:'강의안 쌀·옷 (2020–2022)',p:{type:'t1',years:[2020,2021,2022],base:0,goods:[{name:'쌀',unit:'kg',P:[1,2,3],Q:[100,150,200]},{name:'옷',unit:'벌',P:[2,3,4],Q:[50,100,150]}]}},
+  ex2:{label:'대비 문서 문제 1 (커피·빵)',p:{type:'t1',years:[2024,2025,2026],base:0,goods:[{name:'커피',unit:'잔',P:[2,3,4],Q:[100,120,150]},{name:'빵',unit:'개',P:[1,2,2],Q:[200,250,300]}]}},
+  ex3:{label:'대비 문서 문제 1-2 (기준연도 2025)',p:{type:'t2',years:[2024,2025,2026],base:1,goods:[{name:'커피',unit:'잔',P:[2,3,4],Q:[100,120,150]},{name:'빵',unit:'개',P:[1,2,2],Q:[200,250,300]}]}},
+  ex4:{label:'대비 문서 문제 1-3 (역산)',p:{type:'t3',years:[2025,2026],N:[1380,1500],D:[115,120]}},
+  ex5:{label:'대비 문서 문제 1-4 (재화 셋 + 밀가루)',p:{type:'t4',years:[2025,2026],base:0,goods:[{name:'사과',unit:'개',P:[2,3],Q:[50,60]},{name:'TV',unit:'대',P:[100,80],Q:[2,3]},{name:'이발',unit:'회',P:[10,12],Q:[10,10]}],trap:{name:'제빵용 밀가루',note:'전량 제과점에 판매',why:'중간재이므로 제외합니다. 밀가루 가치는 빵 가격에 이미 들어 있습니다.',unit:'kg',P:[1,1],Q:[100,100]}}}
+};
+function solve(p){
+  if(p.type==='t3'){
+    const R=[p.N[0]/p.D[0]*100,p.N[1]/p.D[1]*100];
+    return {R,G:(R[1]-R[0])/R[0]*100,I:(p.D[1]-p.D[0])/p.D[0]*100,NG:(p.N[1]-p.N[0])/p.N[0]*100};
+  }
+  const L=p.years.length,N=[],R=[],D=[],I=[null],G=[null],IC=[null];
+  for(let t=0;t<L;t++){N[t]=sum(p.goods,g=>g.P[t]*g.Q[t]); R[t]=sum(p.goods,g=>g.P[p.base]*g.Q[t]); D[t]=N[t]/R[t]*100;}
+  const rate=(a,b)=>(a-b)/b*100;
+  for(let t=1;t<L;t++){I[t]=rate(D[t],D[t-1]); G[t]=rate(R[t],R[t-1]); IC[t]=[I[t],rate(r1(D[t]),r1(D[t-1])),rate(Math.round(D[t]),Math.round(D[t-1]))];}
+  return {N,R,D,I,G,IC};
+}
+function answerKey(p){
+  const s=solve(p), k={};
+  if(p.type==='t3'){k.R0={v:s.R[0],kind:'money'};k.R1={v:s.R[1],kind:'money'};k.G1={v:s.G,kind:'rate'};k.I1={v:s.I,kind:'rate'};k.NG1={v:s.NG,kind:'rate'};return k;}
+  p.years.forEach((_,t)=>{k['N'+t]={v:s.N[t],kind:'money'};k['R'+t]={v:s.R[t],kind:'money'};k['D'+t]={v:s.D[t],kind:'defl'};
+    if(t>0){k['I'+t]={v:s.I[t],kind:'rate',c:s.IC[t]};k['G'+t]={v:s.G[t],kind:'rate'};}});
+  return k;
+}
+const parseNum = s=>{const t=String(s??'').replace(/[−–]/g,'-').replace(/[,\s%원조]/g,''); if(t==='')return null; const n=Number(t); return isFinite(n)?n:NaN;};
+function okVal(spec,x){ if(x==null||isNaN(x))return false;
+  if(spec.kind==='money') return Math.abs(x-spec.v)<0.5;
+  if(spec.kind==='defl') return Math.abs(x-spec.v)<=0.051 || (Number.isInteger(x)&&Math.abs(x-spec.v)<=0.5);
+  return (spec.c||[spec.v]).some(c=>Math.abs(x-c)<=0.051);}
+const showVal = spec => spec.kind==='money'?fmt(r2(spec.v),Number.isInteger(r2(spec.v))?0:2):spec.kind==='defl'?r1(spec.v).toFixed(1):r2(spec.v).toFixed(2)+'%';
+const inp = (sc,f,ph='')=>`<td data-f="${f}"><input id="${sc}-${f}" data-f="${f}" inputmode="decimal" autocomplete="off" aria-label="${f}" placeholder="${ph}"></td>`;
+
+function problemHTML(p,sc){
+  if(p.type==='t3'){
+    const [y0,y1]=p.years;
+    return `<p class="qtext">${y0}년 명목GDP는 ${fmt(p.N[0])}조 원, GDP 디플레이터는 ${p.D[0]}이고, ${y1}년 명목GDP는 ${fmt(p.N[1])}조 원, GDP 디플레이터는 ${p.D[1]}이다. 두 해의 실질GDP와 ${y1}년의 실질GDP 성장률, 물가상승률(디플레이터 기준), 명목GDP 성장률을 구하시오.</p>
+    <div class="scroll"><table class="data ans"><thead><tr><th>연도</th><th>명목GDP (조 원)</th><th>디플레이터</th><th>실질GDP (조 원)</th><th>실질 성장률 (%)</th><th>물가상승률 (%)</th><th>명목 성장률 (%)</th></tr></thead><tbody>
+    <tr><th>${y0}</th><td class="given">${fmt(p.N[0])}</td><td class="given">${p.D[0]}</td>${inp(sc,'R0')}<td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+    <tr><th>${y1}</th><td class="given">${fmt(p.N[1])}</td><td class="given">${p.D[1]}</td>${inp(sc,'R1')}${inp(sc,'G1')}${inp(sc,'I1')}${inp(sc,'NG1')}</tr></tbody></table></div>`;
+  }
+  const Y=p.years, by=Y[p.base];
+  const rows = p.goods.map(g=>`<tr><td class="l">${esc(g.name)} (${esc(g.unit)})</td>${Y.map((_,t)=>`<td class="num">${fmt(g.P[t])}</td><td class="num">${fmt(g.Q[t])}</td>`).join('')}</tr>`).join('')
+    + (p.trap?`<tr class="trap"><td class="l">${esc(p.trap.name)} (${esc(p.trap.note)})</td>${Y.map((_,t)=>`<td class="num">${fmt(p.trap.P[t])}</td><td class="num">${fmt(p.trap.Q[t])}</td>`).join('')}</tr>`:'');
+  const names = p.goods.map(g=>g.name).join('·');
+  const lead = p.type==='t4'
+    ? `다음은 한 경제에서 ${Y[0]}년과 ${Y[1]}년에 거래된 품목의 가격과 수량이다. 기준연도를 ${by}년으로 하여 연도별 명목GDP, 실질GDP, GDP 디플레이터와 ${Y[1]}년의 물가상승률(디플레이터 기준), 실질GDP 성장률을 구하시오.`
+    : `${names}만 생산하는 경제의 자료이다. 기준연도를 ${by}년으로 하여 연도별 명목GDP, 실질GDP, GDP 디플레이터와 ${Y[1]}·${Y[2]}년의 물가상승률(디플레이터 기준), 실질GDP 성장률을 구하시오.`;
+  return `<p class="qtext">${lead}</p>
+  <div class="scroll"><table class="data"><thead><tr><th rowspan="2">품목</th>${Y.map(y=>`<th colspan="2">${y}${y===by?' (기준)':''}</th>`).join('')}</tr><tr>${Y.map(()=>'<th>가격</th><th>수량</th>').join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="scroll"><table class="data ans"><thead><tr><th>연도</th><th>명목GDP</th><th>실질GDP</th><th>디플레이터</th><th>물가상승률 (%)</th><th>실질 성장률 (%)</th></tr></thead><tbody>
+  ${Y.map((y,t)=>`<tr><th>${y}</th>${inp(sc,'N'+t)}${inp(sc,'R'+t)}${inp(sc,'D'+t)}${t?inp(sc,'I'+t)+inp(sc,'G'+t):'<td class="na">—</td><td class="na">—</td>'}</tr>`).join('')}
+  </tbody></table></div>`;
+}
+function gradeCalc(p,root,sc,showKey){
+  const key=answerKey(p); let right=0,total=0;
+  for(const [f,spec] of Object.entries(key)){
+    const el=$('#'+sc+'-'+f,root); if(!el)continue; total++;
+    const ok=okVal(spec,parseNum(el.value)); if(ok)right++;
+    const td=el.closest('td'); td.classList.toggle('ok',ok); td.classList.toggle('no',!ok);
+    let k=td.querySelector('.key'); if(k)k.remove();
+    if(!ok&&showKey){k=document.createElement('span');k.className='key';k.textContent='정답 '+showVal(spec);td.appendChild(k);}
+  }
+  return {right,total};
+}
+function solutionHTML(p){
+  const s=solve(p), Y=p.years;
+  const pc = x=>r2(x).toFixed(2)+'%';
+  if(p.type==='t3'){
+    return `<ol class="steps">
+    <li><div><b>실질GDP = 명목GDP ÷ 디플레이터 × 100</b><span class="f">${Y[0]}년: ${fmt(p.N[0])} ÷ ${p.D[0]} × 100 = ${fmt(s.R[0])}조 원\n${Y[1]}년: ${fmt(p.N[1])} ÷ ${p.D[1]} × 100 = ${fmt(s.R[1])}조 원</span></div></li>
+    <li><div><b>실질GDP 성장률</b><span class="f">(${fmt(s.R[1])} − ${fmt(s.R[0])}) ÷ ${fmt(s.R[0])} × 100 = ${pc(s.G)}</span></div></li>
+    <li><div><b>물가상승률 (디플레이터 기준)</b><span class="f">(${p.D[1]} − ${p.D[0]}) ÷ ${p.D[0]} × 100 = ${pc(s.I)}</span></div></li>
+    <li><div><b>명목GDP 성장률</b><span class="f">(${fmt(p.N[1])} − ${fmt(p.N[0])}) ÷ ${fmt(p.N[0])} × 100 = ${pc(s.NG)}</span></div></li>
+    <li><div><b>확인</b> 명목 성장률 ≈ 실질 성장률 + 물가상승률 <span class="f">${pc(s.NG)} ≈ ${pc(s.G)} + ${pc(s.I)} = ${pc(s.G+s.I)} (정확히는 ${(1+s.G/100).toFixed(4)} × ${(1+s.I/100).toFixed(4)} = ${((1+s.G/100)*(1+s.I/100)).toFixed(4)})</span></div></li></ol>`;
+  }
+  const by=Y[p.base];
+  const term=(t,pt)=>p.goods.map(g=>`${fmt(g.P[pt])}×${fmt(g.Q[t])}`).join(' + ');
+  const steps=[];
+  if(p.trap) steps.push(`<li><div><b>먼저 GDP에 들어가지 않는 항목을 뺀다</b><span class="f">${esc(p.trap.name)}: ${esc(p.trap.why)}</span></div></li>`);
+  steps.push(`<li><div><b>명목GDP = Σ(그해 가격 × 그해 수량)</b><span class="f">${Y.map((y,t)=>`${y}년: ${term(t,t)} = ${fmt(s.N[t])}`).join('\n')}</span></div></li>`);
+  steps.push(`<li><div><b>실질GDP = Σ(기준연도 ${by}년 가격 × 그해 수량)</b><span class="f">${Y.map((y,t)=>`${y}년: ${term(t,p.base)} = ${fmt(s.R[t])}`).join('\n')}</span></div></li>`);
+  steps.push(`<li><div><b>GDP 디플레이터 = 명목 ÷ 실질 × 100</b><span class="f">${Y.map((y,t)=>`${y}년: ${fmt(s.N[t])} ÷ ${fmt(s.R[t])} × 100 = ${r2(s.D[t]).toFixed(2)} → ${r1(s.D[t]).toFixed(1)}`).join('\n')}</span>${p.base>0?'<span class="small muted">기준연도 이전 해는 디플레이터가 100보다 작습니다.</span>':''}</div></li>`);
+  const inflLines=[], growLines=[];
+  for(let t=1;t<Y.length;t++){
+    let l=`${Y[t]}년: (${r2(s.D[t]).toFixed(2)} − ${r2(s.D[t-1]).toFixed(2)}) ÷ ${r2(s.D[t-1]).toFixed(2)} × 100 = ${pc(s.I[t])}`;
+    const alt=s.IC[t][2]; if(Math.abs(alt-s.I[t])>0.051) l+=`\n   (강의안처럼 디플레이터를 정수로 반올림해(${Math.round(s.D[t])}, ${Math.round(s.D[t-1])}) 계산하면 ${pc(alt)}. 둘 다 정답)`;
+    inflLines.push(l);
+    growLines.push(`${Y[t]}년: (${fmt(s.R[t])} − ${fmt(s.R[t-1])}) ÷ ${fmt(s.R[t-1])} × 100 = ${pc(s.G[t])}`);
+  }
+  steps.push(`<li><div><b>물가상승률 = (올해 디플레이터 − 전년) ÷ 전년 × 100</b><span class="f">${inflLines.join('\n')}</span></div></li>`);
+  steps.push(`<li><div><b>실질GDP 성장률 = (올해 실질 − 전년 실질) ÷ 전년 실질 × 100</b><span class="f">${growLines.join('\n')}</span></div></li>`);
+  const last=Y.length-1, ng=(s.N[last]-s.N[last-1])/s.N[last-1]*100;
+  steps.push(`<li><div><b>해석 한 문장</b><span class="d">${Y[last]}년 명목GDP는 ${pc(ng)} 늘었고, 이는 생산량 증가(실질 ${pc(s.G[last])})와 가격 변화(디플레이터 ${pc(s.I[last])})로 나뉩니다. 경제성장은 실질GDP로 판단합니다.</span></div></li>`);
+  return `<ol class="steps">${steps.join('')}</ol>`;
+}
+
+/* ---------------- views ---------------- */
+let CALC = {p:genProblem(UI.calcType||'t1'),graded:false,showSol:false,label:''};
+let EXAM = null; let examTick=null;
+
+function viewHome(){
+  const done=ESSAYS.filter(q=>latestScore(q.id));
+  const avg = done.length ? Math.round(sum(done,q=>latestScore(q.id).score/q.pts)/done.length*100) : null;
+  const best = S.exams.length ? Math.max(...S.exams.map(e=>pct(e.total,e.max))) : null;
+  const units = Object.entries(UNITS).map(([u,name])=>{
+    const qs=ESSAYS.filter(q=>q.u===u), d=qs.filter(q=>latestScore(q.id));
+    const a=d.length?Math.round(sum(d,q=>latestScore(q.id).score/q.pts)/d.length*100):0;
+    return `<div class="u"><span>${name}</span><div class="bar" title="${d.length}/${qs.length}문항"><i style="width:${pct(d.length,qs.length)}%"></i></div><span class="tiny muted num">${d.length}/${qs.length} · ${d.length?a+'%':'—'}</span></div>`;
+  }).join('');
+  const next = [...ESSAYS].sort((a,b)=>{
+    const sa=latestScore(a.id), sb=latestScore(b.id);
+    const va= sa? sa.score/a.pts : -1, vb= sb? sb.score/b.pts : -1;
+    return (b.imp-a.imp) || (va-vb);
+  }).filter(q=>{const s=latestScore(q.id); return !s || s.score/q.pts<0.8;}).slice(0,4);
+  const c=S.calc;
+  return `<div class="grid home">
+   <section class="sheet"><h2>출제 구조</h2>
+    <div class="struct">
+     <div><span class="k">계산 1문항</span><span>명목GDP · 실질GDP · GDP 디플레이터 (+물가상승률·성장률)</span><span class="chip pen">확정</span></div>
+     <div><span class="k">서술 2–3문항</span><span>GDP 정의, CPI 문제점·디플레이터와의 차이, 인플레이션 비용, 생산성·성장정책 중</span><span class="chip gray">예상</span></div>
+     <div><span class="k">그래프 1문항</span><span>최저임금제와 실업 (W*, W_F, L_D, L*, L_S)</span><span class="chip gray">예상</span></div>
+    </div>
+    <div class="row" style="margin-top:16px"><a class="btn primary" href="#exam">모의고사 시작</a><a class="btn" href="#calc">GDP 계산 연습</a><a class="btn" href="#essay">서술형 연습</a></div>
+   </section>
+   <section class="sheet"><h2>지금까지</h2>
+    <div class="stats">
+     <div class="stat"><b>${done.length}<span class="tiny muted">/${ESSAYS.length}</span></b><span>서술 채점한 문항${avg!=null?` · 평균 ${avg}%`:''}</span></div>
+     <div class="stat"><b>${c.perfect}<span class="tiny muted">/${c.attempts}</span></b><span>GDP 계산 만점 / 시도</span></div>
+     <div class="stat"><b>${best!=null?best+'%':'—'}</b><span>모의고사 최고 (${S.exams.length}회)</span></div>
+    </div>
+   </section>
+   <section class="sheet"><h2>단원별 서술 진행</h2><div class="units">${units}</div></section>
+   <section class="sheet"><h2>다음에 풀 문항</h2><p class="small muted" style="margin-bottom:10px">중요도가 높고 아직 안 풀었거나 80% 미만인 문항입니다.</p>
+    <div class="next">${next.length?next.map(q=>`<a href="#essay" data-go-essay="${q.id}"><span>${q.no}. ${esc(q.short)}</span>${badges(q)}</a>`).join(''):'<p class="small muted">모든 문항을 80% 이상으로 풀었습니다. 모의고사로 점검하세요.</p>'}</div>
+   </section></div>`;
+}
+
+function viewEssay(){
+  const list = ESSAYS.filter(q=>UI.filter==='all'||q.u===UI.filter||(UI.filter==='flag'&&S.essays[q.id]?.flag));
+  if(!EBY[UI.essay]) UI.essay='gdp-def';
+  const q=EBY[UI.essay], r=erec(q.id);
+  const items = list.map(x=>{const s=latestScore(x.id);return `<button type="button" class="qitem" data-act="pick" data-q="${x.id}" aria-current="${x.id===q.id}"><span class="n">${String(x.no).padStart(2,'0')}</span><span class="t">${esc(x.short)}${S.essays[x.id]?.flag?' <span class="chip pen">다시</span>':''}</span><span class="s ${s?'done':''}">${s?`${s.score}/${x.pts}`:stars(x.imp)}</span></button>`;}).join('');
+  const filt = [['all','전체'],...Object.entries(UNITS),['flag','다시 볼 문항']].map(([k,v])=>`<button type="button" data-act="filter" data-v="${k}" aria-pressed="${UI.filter===k}">${v}</button>`).join('');
+  const checked = r.self ? kwState(q,r.ans,r.ov) : null;
+  const idx=ESSAYS.indexOf(q), prev=ESSAYS[idx-1], next=ESSAYS[idx+1];
+  return `<div class="essay">
+   <aside class="sheet qlist" aria-label="문항 목록"><div class="filters">${filt}</div>${items||'<p class="small muted">해당 문항이 없습니다.</p>'}</aside>
+   <section class="sheet" id="epanel">
+    <div class="qselect" style="margin-bottom:14px"><label class="tiny muted" for="qsel">문항 고르기</label>
+     <select id="qsel">${ESSAYS.map(x=>`<option value="${x.id}" ${x.id===q.id?'selected':''}>${x.no}. ${esc(x.short)} (${UNITS[x.u]})</option>`).join('')}</select></div>
+    <div class="qhead"><div class="qmeta"><span class="chip">${UNITS[q.u]}</span><span>${q.no}번</span><span>강의안 ${q.page}</span>${q.graph?'<span class="chip pen">그래프</span>':''}</div>${badges(q)}</div>
+    <p class="qtext">${esc(q.q)} <span class="pts">(${q.pts}점)</span></p>
+    <label class="tiny muted" for="ans-${q.id}">답안</label>
+    <textarea class="answer" id="ans-${q.id}" data-q="${q.id}" maxlength="4000" placeholder="정의 → 근거 → 사례 → 결론 순서로 써 보세요.">${esc(r.ans)}</textarea>
+    <div class="counter"><span id="cnt">${r.ans.length}</span>자</div>
+    <div class="actions">
+     <button type="button" class="btn primary" data-act="kwgrade" data-q="${q.id}">키워드로 채점</button>
+     <button type="button" class="btn pen ai-only" data-act="ai" data-q="${q.id}" ${aiAvailable()?'':'hidden'}>AI 채점</button>
+     <button type="button" class="btn" data-act="model" data-q="${q.id}" aria-expanded="false">모범답안 보기</button>
+     <button type="button" class="btn ${r.flag?'on':''}" data-act="flag" data-q="${q.id}" aria-pressed="${r.flag}">${r.flag?'다시 볼 문항 ✓':'다시 볼 문항'}</button>
+    </div>
+    <div id="kwbox">${checked?`<div class="block"><h3>키워드 채점 <span class="tiny muted">${when(r.self.at)}</span></h3>${kwBlockHTML(q,checked,'essay')}</div>`:''}</div>
+    <div id="aibox" class="${r.ai?'block':''}">${r.ai?aiCardHTML(r.ai,q):''}</div>
+    <div id="modelbox" hidden>${modelHTML(q)}</div>
+    <div class="navq">${prev?`<button type="button" class="btn ghost" data-act="pick" data-q="${prev.id}">← ${prev.no}. ${esc(prev.short)}</button>`:'<span></span>'}${next?`<button type="button" class="btn ghost" data-act="pick" data-q="${next.id}">${next.no}. ${esc(next.short)} →</button>`:''}</div>
+   </section></div>`;
+}
+
+function viewCalc(){
+  const c=S.calc, bt=c.byType||{};
+  const seg = Object.entries(TYPE_NAMES).map(([k,v])=>`<button type="button" data-act="ctype" data-v="${k}" aria-pressed="${!CALC.label&&CALC.p.type===k}">${v}</button>`).join('');
+  return `<div class="grid">
+  <section class="sheet">
+   <div class="spread"><div><h2>GDP 계산</h2><p class="small muted">기말 계산 문항은 이 유형에서만 나옵니다. 숫자가 매번 바뀌는 문제를 무한히 풀 수 있습니다.</p></div>
+    <div class="badges"><span class="badge imp">중요 <span class="st">★★★</span></span><span class="badge dif">난도 <span class="st">${CALC.p.type==='t4'?'★★★':CALC.p.type==='t1'?'★★☆':'★★☆'}</span></span></div></div>
+   <div class="typebar" style="margin-top:12px"><div class="seg" role="group" aria-label="유형">${seg}</div>
+    <select id="exsel" class="btn sm" aria-label="예제 불러오기"><option value="">예제 불러오기</option>${Object.entries(EXAMPLES).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('')}</select></div>
+   <p class="tiny muted" style="margin-top:6px">${CALC.label?esc(CALC.label):esc(TYPE_DESC[CALC.p.type])}</p>
+  </section>
+  <section class="sheet" id="calcsheet">
+   ${problemHTML(CALC.p,'c')}
+   <p class="rules">입력 규칙: 금액은 정수, 디플레이터는 소수 첫째 자리, 비율은 % 없이 소수 둘째 자리까지. 강의안처럼 디플레이터를 정수로 반올림해 계산한 상승률도 정답으로 처리합니다.</p>
+   <div class="actions"><button type="button" class="btn primary" data-act="cgrade">채점</button><button type="button" class="btn" data-act="ckey">정답 보기</button><button type="button" class="btn" data-act="csol" aria-expanded="${CALC.showSol}">풀이 보기</button><button type="button" class="btn ghost" data-act="cnew">새 문제</button></div>
+   <div id="cres"></div>
+   <div id="csol" class="block" ${CALC.showSol?'':'hidden'}><h3>단계별 풀이</h3>${solutionHTML(CALC.p)}</div>
+  </section>
+  <section class="sheet"><h2>계산 기록</h2>
+   <div class="scroll"><table class="log"><thead><tr><th>유형</th><th class="r">시도</th><th class="r">만점</th><th class="r">칸 정답률</th></tr></thead><tbody>
+   ${Object.entries(TYPE_NAMES).map(([k,v])=>{const b=bt[k]||{a:0,p:0,r:0,t:0};return `<tr><td>${v}</td><td class="r">${b.a}</td><td class="r">${b.p}</td><td class="r">${b.t?pct(b.r,b.t)+'%':'—'}</td></tr>`;}).join('')}
+   </tbody></table></div></section></div>`;
+}
+
+function pickExam(){
+  const A=['gdp-def','real-nominal','cpi-bias','defl-cpi','infl-cost'], B=['productivity','prod-fn','diminish','growth-policy'], Cc=[['minwage',3],['unemp-measure',1],['unemp-types',1],['eff-wage',1]];
+  const ids=[A[rint(0,A.length-1)],B[rint(0,B.length-1)],wpick(Cc)];
+  const type=wpick([['t1',3],['t2',2],['t3',2],['t4',2]]);
+  return {ids,p:genProblem(type),calcPts:20,answers:{},ov:{},ai:{},submitted:false,start:0,end:0,mins:50,recIdx:-1,calcRes:null};
+}
+function examMax(E){return sum(E.ids,id=>EBY[id].pts)+E.calcPts;}
+function viewExam(){
+  if(!EXAM||(!EXAM.start&&!EXAM.submitted)){
+    if(!EXAM) EXAM=pickExam();
+    const E=EXAM;
+    return `<section class="sheet"><h2>모의고사</h2>
+     <p class="muted" style="margin-bottom:12px">서술 3문항(그래프 문항이 나올 수 있음)과 GDP 계산 1문항, 총 ${examMax(E)}점입니다. 시간이 끝나면 자동으로 제출됩니다.</p>
+     <ol class="outline" style="margin-bottom:16px">${E.ids.map(id=>`<li>${esc(EBY[id].short)} <span class="tiny muted">(${EBY[id].pts}점)</span></li>`).join('')}<li>GDP 계산 · ${TYPE_NAMES[E.p.type]} <span class="tiny muted">(20점)</span></li></ol>
+     <div class="row"><label for="emins" class="small">제한 시간</label><select id="emins" class="btn sm">${[30,40,50,60,75].map(m=>`<option value="${m}" ${m===E.mins?'selected':''}>${m}분</option>`).join('')}</select>
+      <button type="button" class="btn primary" data-act="estart">시작</button><button type="button" class="btn ghost" data-act="eshuffle">문항 다시 뽑기</button></div></section>`;
+  }
+  const E=EXAM;
+  const essays=E.ids.map((id,i)=>{const q=EBY[id]; const ans=E.answers[id]||'';
+    let res='';
+    if(E.submitted){const ch=kwState(q,ans,E.ov[id]); res=`<div class="block"><h3>키워드 채점</h3>${kwBlockHTML(q,ch,'exam')}
+      <div class="actions"><button type="button" class="btn pen ai-only" data-act="eai" data-q="${id}" ${aiAvailable()?'':'hidden'}>AI 채점</button><button type="button" class="btn" data-act="emodel" data-q="${id}">모범답안 보기</button></div>
+      <div id="eai-${id}">${E.ai[id]?aiCardHTML(E.ai[id],q):''}</div><div id="em-${id}" hidden>${modelHTML(q)}</div></div>`;}
+    return `<section class="sheet"><div class="qhead"><span class="qno">문제 ${i+1}</span>${badges(q)}</div>
+     <p class="qtext">${esc(q.q)} <span class="pts">(${q.pts}점)</span></p>
+     <textarea class="answer" id="eans-${id}" data-eq="${id}" maxlength="4000" ${E.submitted?'readonly':''} placeholder="답안을 작성하세요.">${esc(ans)}</textarea>${res}</section>`;}).join('');
+  const calc = `<section class="sheet" id="examcalc"><div class="qhead"><span class="qno">문제 4</span><div class="badges"><span class="badge imp">중요 <span class="st">★★★</span></span><span class="chip">GDP 계산 · 20점</span></div></div>
+    ${problemHTML(E.p,'e')}<p class="rules">금액은 정수, 디플레이터는 소수 첫째 자리, 비율은 소수 둘째 자리까지.</p>
+    ${E.submitted?`<div class="block"><div class="scoreline"><span class="stamp">${E.calcRes.score}<small>/20</small></span><p class="small muted">${E.calcRes.right}/${E.calcRes.total}칸 정답</p></div><div class="actions"><button type="button" class="btn" data-act="esol">풀이 보기</button></div><div id="esol" hidden>${solutionHTML(E.p)}</div></div>`:''}</section>`;
+  const head = E.submitted
+    ? `<section class="sheet"><div class="total"><h2>모의고사 결과</h2><span class="stamp" id="etotal">${examTotal(E)}<small>/${examMax(E)}</small></span></div><p class="small muted">서술은 키워드 예상 점수이며, AI 채점을 하면 그 점수로 바뀝니다. 칩을 눌러 키워드 판정을 고칠 수 있습니다.</p><div class="actions"><button type="button" class="btn primary" data-act="enew">새 모의고사</button></div></section>`
+    : `<div class="timer" id="timer"><span>남은 시간 <span class="t" id="tleft">--:--</span></span><button type="button" class="btn sm" data-act="esubmit">제출</button></div>`;
+  return `<div class="grid">${head}${essays}${calc}</div>`;
+}
+function essayExamScore(E,id){const q=EBY[id]; if(E.ai[id])return E.ai[id].score; return kwScore(q,kwState(q,E.answers[id]||'',E.ov[id]));}
+function examTotal(E){return sum(E.ids,id=>essayExamScore(E,id))+(E.calcRes?E.calcRes.score:0);}
+function saveExamRecord(){const E=EXAM; const rec={at:E.submittedAt,total:examTotal(E),max:examMax(E),parts:E.ids.map(id=>({id,score:essayExamScore(E,id),pts:EBY[id].pts,ai:!!E.ai[id]})),calc:{type:E.p.type,...E.calcRes}};
+  if(E.recIdx<0){S.exams.unshift(rec); S.exams=S.exams.slice(0,20); E.recIdx=0;} else {S.exams[E.recIdx]=rec;} touch();}
+
+function viewLog(){
+  const rows=ESSAYS.map(q=>{const r=S.essays[q.id]; return `<tr><td>${q.no}. ${esc(q.short)}${r?.flag?' <span class="chip pen">다시</span>':''}</td><td class="r">${r?.self?`${r.self.score}/${q.pts}`:'—'}</td><td class="r">${r?.ai?`${r.ai.score}/${q.pts}`:'—'}</td><td class="r tiny">${when(Math.max(r?.self?.at||0,r?.ai?.at||0))}</td></tr>`;}).join('');
+  const ex=S.exams.map(e=>`<tr><td>${when(e.at)}</td><td>${e.parts.map(p=>esc(EBY[p.id]?.short||p.id)).join(', ')} + ${TYPE_NAMES[e.calc.type]||'계산'}</td><td class="r">${e.total}/${e.max}</td><td class="r">${pct(e.total,e.max)}%</td></tr>`).join('');
+  return `<div class="grid">
+   <section class="sheet"><h2>서술형 기록</h2><div class="scroll"><table class="log"><thead><tr><th>문항</th><th class="r">키워드</th><th class="r">AI</th><th class="r">마지막</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+   <section class="sheet"><h2>모의고사 기록</h2>${S.exams.length?`<div class="scroll"><table class="log"><thead><tr><th>날짜</th><th>구성</th><th class="r">점수</th><th class="r">비율</th></tr></thead><tbody>${ex}</tbody></table></div>`:'<p class="small muted">아직 본 모의고사가 없습니다.</p>'}</section>
+   <section class="sheet"><h2>기록 초기화</h2><p class="small muted" style="margin-bottom:10px">서술 답안, 점수, 계산·모의고사 기록을 모두 지웁니다.</p><div id="resetbox"><button type="button" class="btn pen" data-act="reset">기록 지우기</button></div></section></div>`;
+}
+
+/* ---------------- router ---------------- */
+const ROUTES={home:viewHome,essay:viewEssay,calc:viewCalc,exam:viewExam,log:viewLog};
+function route(){const h=(location.hash||'').slice(1); return ROUTES[h]?h:'home';}
+function render(){
+  const r=route();
+  $$('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.route===r?'page':'false'));
+  $('#view').innerHTML=ROUTES[r]();
+  if(r==='exam') startTick(); else stopTick();
+  if(r==='exam'&&EXAM&&EXAM.start){ // restore typed calc inputs
+    const vals=EXAM.calcVals||{}; for(const [f,v] of Object.entries(vals)){const el=$('#e-'+f); if(el)el.value=v;}
+    if(EXAM.submitted) gradeCalc(EXAM.p,$('#examcalc'),'e',true);
+  }
+  if(r==='calc'&&CALC.vals){for(const [f,v] of Object.entries(CALC.vals)){const el=$('#c-'+f); if(el)el.value=v;} if(CALC.graded) gradeCalc(CALC.p,$('#calcsheet'),'c',CALC.keyShown);}
+}
+function startTick(){stopTick(); if(!EXAM||!EXAM.start||EXAM.submitted)return; const upd=()=>{const left=Math.max(0,EXAM.end-Date.now()); const el=$('#tleft'); if(el){el.textContent=`${String(Math.floor(left/60000)).padStart(2,'0')}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`; $('#timer').classList.toggle('low',left<5*60000);} if(left<=0){stopTick(); submitExam();}}; upd(); examTick=setInterval(upd,1000);}
+function stopTick(){if(examTick){clearInterval(examTick);examTick=null;}}
+function submitExam(){const E=EXAM; if(!E||E.submitted)return; E.submitted=true; E.submittedAt=Date.now();
+  const cg=gradeCalc(E.p,$('#examcalc')||document,'e',false); E.calcRes={...cg,score:Math.round(E.calcPts*cg.right/Math.max(1,cg.total))}; saveExamRecord(); stopTick(); render(); window.scrollTo({top:0});}
+function refreshListScore(id){const q=EBY[id], s=latestScore(id), el=$(`.qitem[data-q="${id}"] .s`); if(el&&s){el.textContent=`${s.score}/${q.pts}`; el.classList.add('done');}}
+function recordCalc(type,res){const c=S.calc; c.attempts++; if(res.right===res.total)c.perfect++; c.byType ||= {}; const b=(c.byType[type] ||= {a:0,p:0,r:0,t:0}); b.a++; if(res.right===res.total)b.p++; b.r+=res.right; b.t+=res.total; touch();}
+
+/* ---------------- events ---------------- */
+document.addEventListener('click',e=>{
+  const go=e.target.closest('[data-go-essay]'); if(go){UI.essay=go.dataset.goEssay; UI.filter='all'; saveUI();}
+  const b=e.target.closest('[data-act]'); if(!b)return;
+  const act=b.dataset.act, qid=b.dataset.q, q=EBY[qid];
+  switch(act){
+    case 'pick': UI.essay=qid; saveUI(); render(); $('#epanel')?.scrollIntoView({block:'start'}); break;
+    case 'filter': UI.filter=b.dataset.v; saveUI(); render(); break;
+    case 'kwgrade':{const r=erec(qid); if(!r.ans.trim()){ $('#kwbox').innerHTML='<p class="note" style="margin-top:12px">답안을 먼저 작성하세요.</p>'; break;} r.ov={}; const ch=kwState(q,r.ans,r.ov); r.self={score:kwScore(q,ch),max:q.pts,at:Date.now()}; touch(); refreshListScore(qid); $('#kwbox').innerHTML=`<div class="block"><h3>키워드 채점</h3>${kwBlockHTML(q,ch,'essay')}</div>`; break;}
+    case 'kw':{const i=+b.dataset.i, scope=b.dataset.scope, now=b.getAttribute('aria-pressed')!=='true';
+      if(scope==='essay'){const r=erec(qid); r.ov[i]=now; const ch=kwState(q,r.ans,r.ov); r.self={score:kwScore(q,ch),max:q.pts,at:Date.now()}; touch(); refreshListScore(qid); b.closest('.block').innerHTML=`<h3>키워드 채점</h3>${kwBlockHTML(q,ch,'essay')}`;}
+      else if(EXAM){(EXAM.ov[qid] ||= {})[i]=now; const ch=kwState(q,EXAM.answers[qid]||'',EXAM.ov[qid]); const blk=b.closest('.block'); const kwPart=blk.querySelector('.scoreline'); const kws=blk.querySelector('.kws'); const tmp=document.createElement('div'); tmp.innerHTML=kwBlockHTML(q,ch,'exam'); kwPart.replaceWith(tmp.children[0]); kws.replaceWith(tmp.children[0]); saveExamRecord(); const t=$('#etotal'); if(t)t.innerHTML=`${examTotal(EXAM)}<small>/${examMax(EXAM)}</small>`;}
+      break;}
+    case 'ai':{const r=erec(qid); const box=$('#aibox'); box.className='block'; runAI(q,r.ans,box,rec=>{r.ai=rec; touch(); refreshListScore(qid);}); break;}
+    case 'model':{const m=$('#modelbox'); m.hidden=!m.hidden; b.textContent=m.hidden?'모범답안 보기':'모범답안 닫기'; b.setAttribute('aria-expanded',String(!m.hidden)); break;}
+    case 'flag':{const r=erec(qid); r.flag=!r.flag; touch(); render(); break;}
+    case 'ctype': UI.calcType=b.dataset.v; saveUI(); CALC={p:genProblem(UI.calcType),graded:false,showSol:false,label:''}; render(); break;
+    case 'cnew': CALC={p:CALC.label?genProblem(UI.calcType||'t1'):genProblem(CALC.p.type),graded:false,showSol:false,label:''}; render(); break;
+    case 'cgrade': case 'ckey':{const res=gradeCalc(CALC.p,$('#calcsheet'),'c',act==='ckey'); if(!CALC.graded||act==='cgrade'){ if(act==='cgrade'&&!CALC.recorded){recordCalc(CALC.p.type,res); CALC.recorded=true;} } CALC.graded=true; CALC.keyShown=act==='ckey'||CALC.keyShown;
+      $('#cres').innerHTML=`<div class="block"><div class="scoreline"><span class="stamp">${res.right}<small>/${res.total}</small></span><p class="small muted">${res.right===res.total?'모두 맞았습니다. 새 문제로 넘어가세요.':'틀린 칸은 빨간색입니다. 정답 보기나 풀이 보기로 확인하세요.'}</p></div></div>`; break;}
+    case 'csol':{const s=$('#csol'); s.hidden=!s.hidden; CALC.showSol=!s.hidden; b.setAttribute('aria-expanded',String(!s.hidden)); b.textContent=s.hidden?'풀이 보기':'풀이 닫기'; break;}
+    case 'estart':{const m=+($('#emins')?.value||50); EXAM.mins=m; EXAM.start=Date.now(); EXAM.end=EXAM.start+m*60000; render(); window.scrollTo({top:0}); break;}
+    case 'eshuffle': EXAM=pickExam(); render(); break;
+    case 'esubmit': submitExam(); break;
+    case 'enew': EXAM=pickExam(); render(); break;
+    case 'eai':{const box=$('#eai-'+qid); runAI(q,EXAM.answers[qid]||'',box,rec=>{EXAM.ai[qid]=rec; saveExamRecord(); const t=$('#etotal'); if(t)t.innerHTML=`${examTotal(EXAM)}<small>/${examMax(EXAM)}</small>`;}); break;}
+    case 'emodel':{const m=$('#em-'+qid); m.hidden=!m.hidden; b.textContent=m.hidden?'모범답안 보기':'모범답안 닫기'; break;}
+    case 'esol':{const m=$('#esol'); m.hidden=!m.hidden; b.textContent=m.hidden?'풀이 보기':'풀이 닫기'; break;}
+    case 'reset': $('#resetbox').innerHTML='<div class="confirm"><span>정말 모든 기록을 지울까요?</span><button type="button" class="btn sm pen" data-act="reset-yes">지우기</button><button type="button" class="btn sm" data-act="reset-no">취소</button></div>'; break;
+    case 'reset-yes': S=blank(); touch(); render(); break;
+    case 'reset-no': render(); break;
+  }
+});
+let draftTimer=null;
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.matches('textarea[data-q]')){const r=erec(t.dataset.q); r.ans=t.value; const c=$('#cnt'); if(c)c.textContent=t.value.length; clearTimeout(draftTimer); draftTimer=setTimeout(touch,800);}
+  else if(t.matches('textarea[data-eq]')&&EXAM){EXAM.answers[t.dataset.eq]=t.value;}
+  else if(t.matches('input[data-f]')){const f=t.dataset.f; if(t.id.startsWith('c-')){(CALC.vals ||= {})[f]=t.value; t.closest('td').classList.remove('ok','no');} else if(EXAM){(EXAM.calcVals ||= {})[f]=t.value;}}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='qsel'){UI.essay=t.value; saveUI(); render();}
+  if(t.id==='exsel'&&t.value){const ex=EXAMPLES[t.value]; CALC={p:JSON.parse(JSON.stringify(ex.p)),graded:false,showSol:false,label:ex.label}; render();}
+  if(t.id==='emins'&&EXAM){EXAM.mins=+t.value;}
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.matches('input[data-f]')){e.preventDefault(); const ins=$$('input[data-f]',e.target.closest('table')); const i=ins.indexOf(e.target); if(ins[i+1])ins[i+1].focus();}});
+window.addEventListener('hashchange',()=>{render(); window.scrollTo({top:0});});
+
+render();
+initSample();
+initSync();
+})();
+</script>
