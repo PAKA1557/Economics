@@ -726,9 +726,24 @@ const TRAPS=[{name:'밀가루',note:'전량 제과점에 판매',why:'중간재�
   {name:'원두',note:'전량 카페에 판매',why:'중간재이므로 제외합니다. 원두 가치는 커피 한 잔 가격에 이미 들어 있습니다.',unit:'kg',p:[2,4],q:[5,10],qs:10},
   {name:'철강',note:'전량 자동차 회사에 판매',why:'중간재이므로 제외합니다. 철강 가치는 자동차 가격에 이미 들어 있습니다.',unit:'톤',p:[3,5],q:[2,6],qs:10},
   {name:'중고 노트북',note:'개인 간 중고 거래',why:'과거에 생산된 재화의 거래이므로 제외합니다.',unit:'대',p:[3,6],ps:10,q:[2,4],qs:1}];
-const TYPE_NAMES={t1:'기본형',t2:'기준연도 변경',t3:'역산',t4:'재화 셋 + 함정'};
-const TYPE_DESC={t1:'2재화 3개년, 기준연도는 첫해',t2:'기준연도가 가운데 해',t3:'명목GDP와 디플레이터로 실질GDP 구하기',t4:'가격 하락 재화와 GDP에서 빼야 할 항목이 섞인 표'};
-
+const TYPE_NAMES={k:'기출형 (디플레이터 + CPI)',t1:'기본형',t2:'기준연도 변경',t3:'역산',t4:'재화 셋 + 함정'};
+const TYPE_DESC={k:'기말 5번 형식: 3재화 2개년, GDP 디플레이터와 CPI 상승률, 소수 둘째 자리',t1:'추가 연습: 2재화 3개년, 기준연도는 첫해',t2:'추가 연습: 기준연도가 가운데 해',t3:'추가 연습: 명목GDP와 디플레이터로 실질GDP 구하기',t4:'추가 연습: 가격 하락 재화와 GDP에서 빼야 할 항목이 섞인 표'};
+const KG_S=[['쌀','kg'],['커피','잔'],['빵','개'],['우산','개'],['라면','봉지'],['우유','L']];
+const KG_L=[['자전거','대'],['노트북','대'],['냉장고','대'],['책상','개'],['운동화','켤레'],['가방','개']];
+const COUNTRIES=['한울국','새벽국','푸른섬','다솜국','가람국'];
+function genK(){
+  const y0=rint(2020,2024), nS=rint(1,2);
+  const mk=([name,unit],big)=>({name,unit,big,step:big?50:10,P:[big?rint(10,35)*100:rint(15,50)*10],Q:[big?rint(8,45)*10:rint(30,130)*10]});
+  const goods=pickN([...pickN(KG_S,nS).map(g=>mk(g,false)),...pickN(KG_L,3-nS).map(g=>mk(g,true))],3);
+  const down=rint(0,3);
+  goods.forEach((g,i)=>{
+    g.P[1]= i===down ? Math.max(g.step,g.P[0]-rint(1,3)*g.step*(g.big?2:1)) : g.P[0]+rint(1,g.big?6:4)*g.step;
+    g.Q[1]=Math.max(10,g.Q[0]+rint(g.big?-2:-3,g.big?6:8)*10);
+    delete g.big; delete g.step;
+  });
+  return {type:'k',years:[y0,y0+1],base:0,goods,country:COUNTRIES[rint(0,COUNTRIES.length-1)],cur:'원'};
+}
+function cpiOf(p){const C0=sum(p.goods,g=>g.P[0]*g.Q[0]), C1=sum(p.goods,g=>g.P[1]*g.Q[0]); return {C0,C1,cpi:C1/C0*100};}
 function genT12(type){
   const y0=rint(2021,2024), base = type==='t2'?1:0;
   const goods=pickN(GOODS,2).map(([name,unit])=>{
@@ -759,8 +774,10 @@ function genT4(){
   const tp=rint(t.p[0],t.p[1])*tps, tq=rint(t.q[0],t.q[1])*t.qs;
   return {type:'t4',years:[y0,y0+1],base:0,goods,trap:{...t,P:[tp,tp+(t.ps?0:rint(0,1))],Q:[tq,tq]}};
 }
-function genProblem(type){return type==='t3'?genT3():type==='t4'?genT4():genT12(type);}
+function genProblem(type){return type==='k'?genK():type==='t3'?genT3():type==='t4'?genT4():genT12(type);}
 const EXAMPLES={
+  k1:{label:'기출 2026-1 (만달로어)',p:{type:'k',years:[2020,2021],base:0,country:'만달로어',cur:'크레딧',goods:[{name:'베스카갑옷',unit:'',P:[200,220],Q:[380,400]},{name:'제트팩',unit:'',P:[3000,3200],Q:[100,90]},{name:'스피더',unit:'',P:[2000,2100],Q:[200,220]}]}},
+  k2:{label:'기출 2025-2 (동의민국)',p:{type:'k',years:[2020,2021],base:0,country:'동의민국',cur:'행긱',goods:[{name:'효민원',unit:'',P:[3000,3300],Q:[400,430]},{name:'정심정',unit:'',P:[300,350],Q:[1200,1260]},{name:'혜안지',unit:'',P:[2200,2000],Q:[200,250]}]}},
   ex1:{label:'강의안 쌀·옷 (2020–2022)',p:{type:'t1',years:[2020,2021,2022],base:0,goods:[{name:'쌀',unit:'kg',P:[1,2,3],Q:[100,150,200]},{name:'옷',unit:'벌',P:[2,3,4],Q:[50,100,150]}]}},
   ex2:{label:'대비 문서 문제 1 (커피·빵)',p:{type:'t1',years:[2024,2025,2026],base:0,goods:[{name:'커피',unit:'잔',P:[2,3,4],Q:[100,120,150]},{name:'빵',unit:'개',P:[1,2,2],Q:[200,250,300]}]}},
   ex3:{label:'대비 문서 문제 1-2 (기준연도 2025)',p:{type:'t2',years:[2024,2025,2026],base:1,goods:[{name:'커피',unit:'잔',P:[2,3,4],Q:[100,120,150]},{name:'빵',unit:'개',P:[1,2,2],Q:[200,250,300]}]}},
@@ -780,6 +797,7 @@ function solve(p){
 }
 function answerKey(p){
   const s=solve(p), k={};
+  if(p.type==='k'){const c=cpiOf(p); return {N1:{v:s.N[1],kind:'money',w:3},R1:{v:s.R[1],kind:'money',w:3},D1:{v:s.D[1],kind:'p2',w:4},C0:{v:c.C0,kind:'money',w:2},C1:{v:c.C1,kind:'money',w:2},P1:{v:c.cpi,kind:'p2',w:2},INF:{v:c.cpi-100,kind:'p2',pct:true,w:4}};}
   if(p.type==='t3'){k.R0={v:s.R[0],kind:'money'};k.R1={v:s.R[1],kind:'money'};k.G1={v:s.G,kind:'rate'};k.I1={v:s.I,kind:'rate'};k.NG1={v:s.NG,kind:'rate'};return k;}
   p.years.forEach((_,t)=>{k['N'+t]={v:s.N[t],kind:'money'};k['R'+t]={v:s.R[t],kind:'money'};k['D'+t]={v:s.D[t],kind:'defl'};
     if(t>0){k['I'+t]={v:s.I[t],kind:'rate',c:s.IC[t]};k['G'+t]={v:s.G[t],kind:'rate'};}});
@@ -788,12 +806,14 @@ function answerKey(p){
 const parseNum = s=>{const t=String(s??'').replace(/[−–]/g,'-').replace(/[,\s%원조]/g,''); if(t==='')return null; const n=Number(t); return isFinite(n)?n:NaN;};
 function okVal(spec,x){ if(x==null||isNaN(x))return false;
   if(spec.kind==='money') return Math.abs(x-spec.v)<0.5;
+  if(spec.kind==='p2') return Math.abs(x-r2(spec.v))<0.0006||Math.abs(x-spec.v)<=0.0051;
   if(spec.kind==='defl') return Math.abs(x-spec.v)<=0.051 || (Number.isInteger(x)&&Math.abs(x-spec.v)<=0.5);
   return (spec.c||[spec.v]).some(c=>Math.abs(x-c)<=0.051);}
-const showVal = spec => spec.kind==='money'?fmt(r2(spec.v),Number.isInteger(r2(spec.v))?0:2):spec.kind==='defl'?r1(spec.v).toFixed(1):r2(spec.v).toFixed(2)+'%';
+const showVal = spec => spec.kind==='money'?fmt(r2(spec.v),Number.isInteger(r2(spec.v))?0:2):spec.kind==='p2'?r2(spec.v).toFixed(2)+(spec.pct?'%':''):spec.kind==='defl'?r2(spec.v).toFixed(2):r2(spec.v).toFixed(2)+'%';
 const inp = (sc,f,ph='')=>`<td data-f="${f}"><input id="${sc}-${f}" data-f="${f}" inputmode="decimal" autocomplete="off" aria-label="${f}" placeholder="${ph}"></td>`;
 
 function problemHTML(p,sc){
+  if(p.type==='k') return problemK(p,sc);
   if(p.type==='t3'){
     const [y0,y1]=p.years;
     return `<p class="qtext">${y0}년 명목GDP는 ${fmt(p.N[0])}조 원, GDP 디플레이터는 ${p.D[0]}이고, ${y1}년 명목GDP는 ${fmt(p.N[1])}조 원, GDP 디플레이터는 ${p.D[1]}이다. 두 해의 실질GDP와 ${y1}년의 실질GDP 성장률, 물가상승률(디플레이터 기준), 명목GDP 성장률을 구하시오.</p>
@@ -814,18 +834,43 @@ function problemHTML(p,sc){
   ${Y.map((y,t)=>`<tr><th>${y}</th>${inp(sc,'N'+t)}${inp(sc,'R'+t)}${inp(sc,'D'+t)}${t?inp(sc,'I'+t)+inp(sc,'G'+t):'<td class="na">—</td><td class="na">—</td>'}</tr>`).join('')}
   </tbody></table></div>`;
 }
+function problemK(p,sc){
+  const Y=p.years, cur=esc(p.cur||'원'), c=esc(p.country);
+  const head=`<tr><th colspan="2">구 분</th>${p.goods.map(g=>`<th>${esc(g.name)}</th>`).join('')}</tr>`;
+  const rows=Y.map((y,t)=>`<tr><th rowspan="2">${y}년</th><th>가격</th>${p.goods.map(g=>`<td class="num">${fmt(g.P[t])}</td>`).join('')}</tr><tr><th>수량</th>${p.goods.map(g=>`<td class="num">${fmt(g.Q[t])}</td>`).join('')}</tr>`).join('');
+  return `<p class="qtext">「${c}」 경제는 ${p.goods.map(g=>esc(g.name)).join(', ')}의 세 가지 재화만을 생산·소비하는 경제이고, 개별 재화의 가격(단위: ${cur})과 소비량(생산량)은 다음과 같다. <span class="pts">(총 20점)</span></p>
+  <p class="rules">※ 소수점 세번째 자리에서 반올림하여 두번째 자리까지 표기하시오.</p>
+  <div class="scroll"><table class="data"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
+  <p class="calcsub">a. 「${c}」의 ${Y[1]}년 GDP 디플레이터를 구하시오. (${Y[0]}년 기준) <span class="pts">(10점)</span></p>
+  <div class="scroll"><table class="data ans"><thead><tr><th>${Y[1]}년 명목GDP</th><th>${Y[1]}년 실질GDP</th><th>GDP 디플레이터</th></tr></thead><tbody><tr>${inp(sc,'N1')}${inp(sc,'R1')}${inp(sc,'D1')}</tr></tbody></table></div>
+  <p class="calcsub">b. 「${c}」의 ${Y[1]}년 CPI 상승률을 구하시오. (${Y[0]}년 기준) <span class="pts">(10점)</span></p>
+  <div class="scroll"><table class="data ans"><thead><tr><th>${Y[0]}년 묶음 비용</th><th>${Y[1]}년 묶음 비용</th><th>${Y[1]}년 CPI</th><th>CPI 상승률 (%)</th></tr></thead><tbody><tr>${inp(sc,'C0')}${inp(sc,'C1')}${inp(sc,'P1')}${inp(sc,'INF')}</tr></tbody></table></div>`;
+}
+function solutionK(p){
+  const s=solve(p), c=cpiOf(p), Y=p.years, d4=x=>x.toFixed(4);
+  const t=(pt,qt)=>p.goods.map(g=>`(${fmt(g.P[pt])}×${fmt(g.Q[qt])})`).join(' + ');
+  return `<ol class="steps">
+  <li><div><b>${Y[1]}년 명목GDP = Σ(${Y[1]}년 가격 × ${Y[1]}년 수량)</b><span class="f">${t(1,1)} = ${fmt(s.N[1])}</span></div></li>
+  <li><div><b>${Y[1]}년 실질GDP = Σ(기준연도 ${Y[0]}년 가격 × ${Y[1]}년 수량)</b><span class="f">${t(0,1)} = ${fmt(s.R[1])}</span></div></li>
+  <li><div><b>GDP 디플레이터 = 명목GDP ÷ 실질GDP × 100</b><span class="f">${fmt(s.N[1])} ÷ ${fmt(s.R[1])} × 100 = ${d4(s.D[1])}… → ${r2(s.D[1]).toFixed(2)}</span></div></li>
+  <li><div><b>상품묶음(기준연도 ${Y[0]}년 수량)의 비용</b><span class="f">${Y[0]}년: ${t(0,0)} = ${fmt(c.C0)}\n${Y[1]}년: ${t(1,0)} = ${fmt(c.C1)}</span></div></li>
+  <li><div><b>CPI = 그해 묶음 비용 ÷ 기준연도 묶음 비용 × 100</b><span class="f">${Y[0]}년: ${fmt(c.C0)} ÷ ${fmt(c.C0)} × 100 = 100.00\n${Y[1]}년: ${fmt(c.C1)} ÷ ${fmt(c.C0)} × 100 = ${d4(c.cpi)}… → ${r2(c.cpi).toFixed(2)}</span></div></li>
+  <li><div><b>CPI 상승률 = (올해 CPI − 기준연도 CPI) ÷ 기준연도 CPI × 100</b><span class="f">(${r2(c.cpi).toFixed(2)} − 100.00) ÷ 100.00 × 100 = ${r2(c.cpi-100).toFixed(2)}%</span></div></li>
+  <li><div><b>비교 한 줄</b><span class="d">같은 자료인데 디플레이터(${r2(s.D[1]).toFixed(2)})와 CPI(${r2(c.cpi).toFixed(2)})가 다른 이유는 가중치입니다. 디플레이터는 ${Y[1]}년 생산량을, CPI는 기준연도 ${Y[0]}년 상품묶음을 씁니다.</span></div></li></ol>`;
+}
 function gradeCalc(p,root,sc,showKey){
-  const key=answerKey(p); let right=0,total=0;
+  const key=answerKey(p); let right=0,total=0,pts=0,ptsMax=0;
   for(const [f,spec] of Object.entries(key)){
-    const el=$('#'+sc+'-'+f,root); if(!el)continue; total++;
-    const ok=okVal(spec,parseNum(el.value)); if(ok)right++;
+    const el=$('#'+sc+'-'+f,root); if(!el)continue; total++; const w=spec.w||1; ptsMax+=w;
+    const ok=okVal(spec,parseNum(el.value)); if(ok){right++;pts+=w;}
     const td=el.closest('td'); td.classList.toggle('ok',ok); td.classList.toggle('no',!ok);
     let k=td.querySelector('.key'); if(k)k.remove();
     if(!ok&&showKey){k=document.createElement('span');k.className='key';k.textContent='정답 '+showVal(spec);td.appendChild(k);}
   }
-  return {right,total};
+  return {right,total,pts,ptsMax};
 }
 function solutionHTML(p){
+  if(p.type==='k') return solutionK(p);
   const s=solve(p), Y=p.years;
   const pc = x=>r2(x).toFixed(2)+'%';
   if(p.type==='t3'){
@@ -858,63 +903,66 @@ function solutionHTML(p){
 }
 
 /* ---------------- views ---------------- */
-let CALC = {p:genProblem(UI.calcType||'t1'),graded:false,showSol:false,label:''};
+let CALC = {p:genProblem(UI.calcType||'k'),graded:false,showSol:false,label:''};
 let EXAM = null; let examTick=null;
 
 function viewHome(){
   const done=ESSAYS.filter(q=>latestScore(q.id));
   const avg = done.length ? Math.round(sum(done,q=>latestScore(q.id).score/q.pts)/done.length*100) : null;
   const best = S.exams.length ? Math.max(...S.exams.map(e=>pct(e.total,e.max))) : null;
-  const units = Object.entries(UNITS).map(([u,name])=>{
-    const qs=ESSAYS.filter(q=>q.u===u), d=qs.filter(q=>latestScore(q.id));
+  const kinds = Object.entries(KINDS).map(([k,name])=>{
+    const qs=ESSAYS.filter(q=>q.kind===k), d=qs.filter(q=>latestScore(q.id));
     const a=d.length?Math.round(sum(d,q=>latestScore(q.id).score/q.pts)/d.length*100):0;
     return `<div class="u"><span>${name}</span><div class="bar" title="${d.length}/${qs.length}문항"><i style="width:${pct(d.length,qs.length)}%"></i></div><span class="tiny muted num">${d.length}/${qs.length} · ${d.length?a+'%':'—'}</span></div>`;
   }).join('');
-  const next = [...ESSAYS].sort((a,b)=>{
-    const sa=latestScore(a.id), sb=latestScore(b.id);
-    const va= sa? sa.score/a.pts : -1, vb= sb? sb.score/b.pts : -1;
-    return (b.imp-a.imp) || (va-vb);
-  }).filter(q=>{const s=latestScore(q.id); return !s || s.score/q.pts<0.8;}).slice(0,4);
+  const ord={non:0,yak:1,bonus:2,ref:3};
+  const next = ESSAYS.filter(q=>q.kind!=='ref').filter(q=>{const s=latestScore(q.id); return !s || s.score/q.pts<0.8;})
+    .sort((a,b)=>(ord[a.kind]-ord[b.kind])||(b.imp-a.imp)).slice(0,5);
   const c=S.calc;
+  const T=(t,v)=>`<td>${t}</td>`;
   return `<div class="grid home">
-   <section class="sheet"><h2>출제 구조</h2>
-    <div class="struct">
-     <div><span class="k">계산 1문항</span><span>명목GDP · 실질GDP · GDP 디플레이터 (+물가상승률·성장률)</span><span class="chip pen">확정</span></div>
-     <div><span class="k">서술 2–3문항</span><span>GDP 정의, CPI 문제점·디플레이터와의 차이, 인플레이션 비용, 생산성·성장정책 중</span><span class="chip gray">예상</span></div>
-     <div><span class="k">그래프 1문항</span><span>최저임금제와 실업 (W*, W_F, L_D, L*, L_S)</span><span class="chip gray">예상</span></div>
-    </div>
-    <div class="row" style="margin-top:16px"><a class="btn primary" href="#exam">모의고사 시작</a><a class="btn" href="#calc">GDP 계산 연습</a><a class="btn" href="#essay">서술형 연습</a></div>
+   <section class="sheet"><h2>기말 출제 구조 (기출 2회 분석)</h2>
+    <p class="small muted" style="margin-bottom:8px">두 학기 기말이 같은 틀이었습니다. 1·2번은 같은 문제, 3·4번은 개념 쌍만 바뀌었습니다.</p>
+    <div class="scroll"><table class="log"><thead><tr><th>번호</th><th>유형</th><th>2025-2</th><th>2026-1</th><th>이번 예상</th></tr></thead><tbody>
+     <tr><td>1</td><td><span class="kd kd-non">논술</span>28점</td><td>경제성장 정책</td><td>같은 문제</td><td><b>같은 문제</b></td></tr>
+     <tr><td>2</td><td><span class="kd kd-non">논술</span>28점</td><td>구조적 실업 원인 (그래프)</td><td>같은 문제</td><td><b>같은 문제</b></td></tr>
+     <tr><td>3</td><td><span class="kd kd-yak">약술</span>12점</td><td>신호발송·선별</td><td>도덕적 해이·역선택</td><td>정보경제 개념 쌍</td></tr>
+     <tr><td>4</td><td><span class="kd kd-yak">약술</span>12점</td><td>보유효과·닻내림</td><td>현상유지·초기값 편향</td><td>휴리스틱 2종 또는 프레이밍·심적 회계</td></tr>
+     <tr><td>5</td><td>계산 20점</td><td>디플레이터 + CPI 상승률</td><td>같은 형식</td><td><b>같은 형식</b></td></tr>
+     <tr><td>보너스</td><td><span class="kd kd-bonus">보너스</span>6+4점</td><td>GDP + 메뉴비용 / 퍼즐</td><td>GDP + 구두창 비용 / 퍼즐</td><td>GDP + 남은 인플레이션 비용</td></tr>
+    </tbody></table></div>
+    <div class="row" style="margin-top:16px"><a class="btn primary" href="#exam">모의고사 시작</a><a class="btn" href="#calc">기출형 계산</a><a class="btn" href="#essay" data-go-essay="growth-policy">1번 논술부터</a></div>
    </section>
    <section class="sheet"><h2>지금까지</h2>
     <div class="stats">
-     <div class="stat"><b>${done.length}<span class="tiny muted">/${ESSAYS.length}</span></b><span>서술 채점한 문항${avg!=null?` · 평균 ${avg}%`:''}</span></div>
-     <div class="stat"><b>${c.perfect}<span class="tiny muted">/${c.attempts}</span></b><span>GDP 계산 만점 / 시도</span></div>
+     <div class="stat"><b>${done.length}<span class="tiny muted">/${ESSAYS.length}</span></b><span>채점한 서술 문항${avg!=null?` · 평균 ${avg}%`:''}</span></div>
+     <div class="stat"><b>${c.perfect}<span class="tiny muted">/${c.attempts}</span></b><span>계산 만점 / 시도</span></div>
      <div class="stat"><b>${best!=null?best+'%':'—'}</b><span>모의고사 최고 (${S.exams.length}회)</span></div>
     </div>
    </section>
-   <section class="sheet"><h2>단원별 서술 진행</h2><div class="units">${units}</div></section>
-   <section class="sheet"><h2>다음에 풀 문항</h2><p class="small muted" style="margin-bottom:10px">중요도가 높고 아직 안 풀었거나 80% 미만인 문항입니다.</p>
-    <div class="next">${next.length?next.map(q=>`<a href="#essay" data-go-essay="${q.id}"><span>${q.no}. ${esc(q.short)}</span>${badges(q)}</a>`).join(''):'<p class="small muted">모든 문항을 80% 이상으로 풀었습니다. 모의고사로 점검하세요.</p>'}</div>
+   <section class="sheet"><h2>유형별 진행</h2><div class="units">${kinds}</div></section>
+   <section class="sheet"><h2>다음에 풀 문항</h2><p class="small muted" style="margin-bottom:10px">논술 → 약술 → 보너스 순서로, 아직 안 풀었거나 80% 미만인 문항입니다.</p>
+    <div class="next">${next.length?next.map(q=>`<a href="#essay" data-go-essay="${q.id}"><span><span class="kd kd-${q.kind}">${KINDS[q.kind]}</span>${esc(q.short)}</span>${badges(q)}</a>`).join(''):'<p class="small muted">출제 문항을 모두 80% 이상으로 풀었습니다. 모의고사로 점검하세요.</p>'}</div>
    </section></div>`;
 }
 
 function viewEssay(){
-  const list = ESSAYS.filter(q=>UI.filter==='all'||q.u===UI.filter||(UI.filter==='flag'&&S.essays[q.id]?.flag));
-  if(!EBY[UI.essay]) UI.essay='gdp-def';
+  const list = ESSAYS.filter(q=>UI.filter==='all'||q.kind===UI.filter||(UI.filter==='flag'&&S.essays[q.id]?.flag));
+  if(!EBY[UI.essay]) UI.essay='growth-policy';
   const q=EBY[UI.essay], r=erec(q.id);
-  const items = list.map(x=>{const s=latestScore(x.id);return `<button type="button" class="qitem" data-act="pick" data-q="${x.id}" aria-current="${x.id===q.id}"><span class="n">${String(x.no).padStart(2,'0')}</span><span class="t">${esc(x.short)}${S.essays[x.id]?.flag?' <span class="chip pen">다시</span>':''}</span><span class="s ${s?'done':''}">${s?`${s.score}/${x.pts}`:stars(x.imp)}</span></button>`;}).join('');
-  const filt = [['all','전체'],...Object.entries(UNITS),['flag','다시 볼 문항']].map(([k,v])=>`<button type="button" data-act="filter" data-v="${k}" aria-pressed="${UI.filter===k}">${v}</button>`).join('');
+  const items = list.map(x=>{const s=latestScore(x.id);return `<button type="button" class="qitem" data-act="pick" data-q="${x.id}" aria-current="${x.id===q.id}"><span class="n">${String(x.no).padStart(2,'0')}</span><span class="t"><span class="kd kd-${x.kind}">${KINDS[x.kind]}</span>${esc(x.short)}${S.essays[x.id]?.flag?' <span class="chip pen">다시</span>':''}</span><span class="s ${s?'done':''}">${s?`${s.score}/${x.pts}`:stars(x.imp)}</span></button>`;}).join('');
+  const filt = [['all','전체'],['non','논술'],['yak','약술'],['bonus','보너스'],['ref','참고 (Ⅲ장)'],['flag','다시 볼 문항']].map(([k,v])=>`<button type="button" data-act="filter" data-v="${k}" aria-pressed="${UI.filter===k}">${v}</button>`).join('');
   const checked = r.self ? kwState(q,r.ans,r.ov) : null;
   const idx=ESSAYS.indexOf(q), prev=ESSAYS[idx-1], next=ESSAYS[idx+1];
   return `<div class="essay">
    <aside class="sheet qlist" aria-label="문항 목록"><div class="filters">${filt}</div>${items||'<p class="small muted">해당 문항이 없습니다.</p>'}</aside>
    <section class="sheet" id="epanel">
     <div class="qselect" style="margin-bottom:14px"><label class="tiny muted" for="qsel">문항 고르기</label>
-     <select id="qsel">${ESSAYS.map(x=>`<option value="${x.id}" ${x.id===q.id?'selected':''}>${x.no}. ${esc(x.short)} (${UNITS[x.u]})</option>`).join('')}</select></div>
-    <div class="qhead"><div class="qmeta"><span class="chip">${UNITS[q.u]}</span><span>${q.no}번</span><span>강의안 ${q.page}</span>${q.graph?'<span class="chip pen">그래프</span>':''}</div>${badges(q)}</div>
+     <select id="qsel">${ESSAYS.map(x=>`<option value="${x.id}" ${x.id===q.id?'selected':''}>${x.no}. [${KINDS[x.kind]}] ${esc(x.short)}</option>`).join('')}</select></div>
+    <div class="qhead"><div class="qmeta"><span class="chip ${q.kind==='non'?'pen':''}">${KINDS[q.kind]} ${q.pts}점</span><span class="chip gray">${UNITS[q.u]}</span><span>${esc(q.src)}</span><span>강의안 ${q.page}</span>${q.graph?'<span class="chip pen">그래프</span>':''}</div>${badges(q)}</div>
     <p class="qtext">${esc(q.q)} <span class="pts">(${q.pts}점)</span></p>
     <label class="tiny muted" for="ans-${q.id}">답안</label>
-    <textarea class="answer" id="ans-${q.id}" data-q="${q.id}" maxlength="4000" placeholder="정의 → 근거 → 사례 → 결론 순서로 써 보세요.">${esc(r.ans)}</textarea>
+    <textarea class="answer" id="ans-${q.id}" data-q="${q.id}" maxlength="4000" placeholder="${q.kind==='non'?'먼저 · 둘째 · 셋째 … 순서로 써 보세요.':'개념마다 정의 → 사례 순서로 써 보세요.'}">${esc(r.ans)}</textarea>
     <div class="counter"><span id="cnt">${r.ans.length}</span>자</div>
     <div class="actions">
      <button type="button" class="btn primary" data-act="kwgrade" data-q="${q.id}">키워드로 채점</button>
@@ -930,19 +978,19 @@ function viewEssay(){
 }
 
 function viewCalc(){
-  const c=S.calc, bt=c.byType||{};
+  const c=S.calc, bt=c.byType||{}, isK=CALC.p.type==='k';
   const seg = Object.entries(TYPE_NAMES).map(([k,v])=>`<button type="button" data-act="ctype" data-v="${k}" aria-pressed="${!CALC.label&&CALC.p.type===k}">${v}</button>`).join('');
   return `<div class="grid">
   <section class="sheet">
-   <div class="spread"><div><h2>GDP 계산</h2><p class="small muted">기말 계산 문항은 이 유형에서만 나옵니다. 숫자가 매번 바뀌는 문제를 무한히 풀 수 있습니다.</p></div>
-    <div class="badges"><span class="badge imp">중요 <span class="st">★★★</span></span><span class="badge dif">난도 <span class="st">${CALC.p.type==='t4'?'★★★':CALC.p.type==='t1'?'★★☆':'★★☆'}</span></span></div></div>
+   <div class="spread"><div><h2>GDP 계산</h2><p class="small muted">기말 5번(20점)은 두 학기 모두 3재화·2개년 표로 GDP 디플레이터와 CPI 상승률을 물었습니다. 기출형을 먼저 연습하세요. 계산기를 쓸 수 있습니다.</p></div>
+    <div class="badges"><span class="badge imp">중요 <span class="st">${isK?'★★★':'★☆☆'}</span></span><span class="badge dif">난도 <span class="st">${CALC.p.type==='t4'?'★★★':'★★☆'}</span></span></div></div>
    <div class="typebar" style="margin-top:12px"><div class="seg" role="group" aria-label="유형">${seg}</div>
-    <select id="exsel" class="btn sm" aria-label="예제 불러오기"><option value="">예제 불러오기</option>${Object.entries(EXAMPLES).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('')}</select></div>
+    <select id="exsel" class="btn sm" aria-label="예제 불러오기"><option value="">예제·기출 불러오기</option>${Object.entries(EXAMPLES).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('')}</select></div>
    <p class="tiny muted" style="margin-top:6px">${CALC.label?esc(CALC.label):esc(TYPE_DESC[CALC.p.type])}</p>
   </section>
   <section class="sheet" id="calcsheet">
    ${problemHTML(CALC.p,'c')}
-   <p class="rules">입력 규칙: 금액은 정수, 디플레이터는 소수 첫째 자리, 비율은 % 없이 소수 둘째 자리까지. 강의안처럼 디플레이터를 정수로 반올림해 계산한 상승률도 정답으로 처리합니다.</p>
+   <p class="rules">${isK?'입력 규칙: 금액은 정수(쉼표 가능), 디플레이터·CPI·상승률은 소수 셋째 자리에서 반올림해 둘째 자리까지(% 기호 없이). 점수는 기출 배점(a 10점, b 10점)을 칸별로 나눴습니다.':'입력 규칙: 금액은 정수, 디플레이터와 비율은 소수 둘째 자리까지. 강의안처럼 정수로 반올림한 디플레이터로 계산한 상승률도 정답으로 처리합니다.'}</p>
    <div class="actions"><button type="button" class="btn primary" data-act="cgrade">채점</button><button type="button" class="btn" data-act="ckey">정답 보기</button><button type="button" class="btn" data-act="csol" aria-expanded="${CALC.showSol}">풀이 보기</button><button type="button" class="btn ghost" data-act="cnew">새 문제</button></div>
    <div id="cres"></div>
    <div id="csol" class="block" ${CALC.showSol?'':'hidden'}><h3>단계별 풀이</h3>${solutionHTML(CALC.p)}</div>
@@ -953,51 +1001,55 @@ function viewCalc(){
    </tbody></table></div></section></div>`;
 }
 
-function pickExam(){
-  const A=['gdp-def','real-nominal','cpi-bias','defl-cpi','infl-cost'], B=['productivity','prod-fn','diminish','growth-policy'], Cc=[['minwage',3],['unemp-measure',1],['unemp-types',1],['eff-wage',1]];
-  const ids=[A[rint(0,A.length-1)],B[rint(0,B.length-1)],wpick(Cc)];
-  const type=wpick([['t1',3],['t2',2],['t3',2],['t4',2]]);
-  return {ids,p:genProblem(type),calcPts:20,answers:{},ov:{},ai:{},submitted:false,start:0,end:0,mins:50,recIdx:-1,calcRes:null};
-}
+const INFO_POOL=[['mh-as',3],['sig-scr',3],['asym-info',1],['mh-solution',2],['adverse-market',2],['asym-gov',1]];
+const BEHAV_POOL=[['sq-default',2],['endow-anchor',2],['heuristics',3],['framing-mental',3],['behav-basic',1]];
+const BONUS_POOL=[['bonus-shoe',1],['bonus-menu',1],['bonus-other',2]];
+function pickExam(){return {ids:['growth-policy','struct-unemp',wpick(INFO_POOL),wpick(BEHAV_POOL)],bonus:wpick(BONUS_POOL),p:genK(),calcPts:20,answers:{},ov:{},ai:{},submitted:false,start:0,end:0,mins:75,recIdx:-1,calcRes:null};}
 function examMax(E){return sum(E.ids,id=>EBY[id].pts)+E.calcPts;}
+function essayExamScore(E,id){const q=EBY[id]; if(E.ai[id])return E.ai[id].score; return kwScore(q,kwState(q,E.answers[id]||'',E.ov[id]));}
+function examTotal(E){return sum(E.ids,id=>essayExamScore(E,id))+(E.calcRes?E.calcRes.score:0);}
+function bonusScore(E){return E.bonus?essayExamScore(E,E.bonus):0;}
+function updEtotal(){if(!EXAM)return; const t=$('#etotal'); if(t)t.innerHTML=`${examTotal(EXAM)}<small>/${examMax(EXAM)}</small>`; const b=$('#ebonus'); if(b)b.textContent=`보너스 ${bonusScore(EXAM)}/${EBY[EXAM.bonus].pts}점`;}
+function saveExamRecord(){const E=EXAM; const rec={at:E.submittedAt,total:examTotal(E),max:examMax(E),bonus:bonusScore(E),parts:[...E.ids,E.bonus].map(id=>({id,score:essayExamScore(E,id),pts:EBY[id].pts,ai:!!E.ai[id]})),calc:{type:E.p.type,...E.calcRes}};
+  if(E.recIdx<0){S.exams.unshift(rec); S.exams=S.exams.slice(0,20); E.recIdx=0;} else {S.exams[E.recIdx]=rec;} touch();}
+function essayExamHTML(E,id,label){
+  const q=EBY[id], ans=E.answers[id]||'';
+  let res='';
+  if(E.submitted){const ch=kwState(q,ans,E.ov[id]); res=`<div class="block"><h3>키워드 채점</h3>${kwBlockHTML(q,ch,'exam')}
+    <div class="actions"><button type="button" class="btn pen ai-only" data-act="eai" data-q="${id}" ${aiAvailable()?'':'hidden'}>AI 채점</button><button type="button" class="btn" data-act="emodel" data-q="${id}">모범답안 보기</button></div>
+    <div id="eai-${id}">${E.ai[id]?aiCardHTML(E.ai[id],q):''}</div><div id="em-${id}" hidden>${modelHTML(q)}</div></div>`;}
+  return `<section class="sheet"><div class="qhead"><span class="qno">${label} <span class="kd kd-${q.kind}">${KINDS[q.kind]}</span></span>${badges(q)}</div>
+   <p class="qtext">${esc(q.q)} <span class="pts">(${q.pts}점)</span></p>
+   <textarea class="answer" id="eans-${id}" data-eq="${id}" maxlength="4000" ${E.submitted?'readonly':''} placeholder="답안을 작성하세요.">${esc(ans)}</textarea>${res}</section>`;
+}
 function viewExam(){
   if(!EXAM||(!EXAM.start&&!EXAM.submitted)){
     if(!EXAM) EXAM=pickExam();
     const E=EXAM;
     return `<section class="sheet"><h2>모의고사</h2>
-     <p class="muted" style="margin-bottom:12px">서술 3문항(그래프 문항이 나올 수 있음)과 GDP 계산 1문항, 총 ${examMax(E)}점입니다. 시간이 끝나면 자동으로 제출됩니다.</p>
-     <ol class="outline" style="margin-bottom:16px">${E.ids.map(id=>`<li>${esc(EBY[id].short)} <span class="tiny muted">(${EBY[id].pts}점)</span></li>`).join('')}<li>GDP 계산 · ${TYPE_NAMES[E.p.type]} <span class="tiny muted">(20점)</span></li></ol>
-     <div class="row"><label for="emins" class="small">제한 시간</label><select id="emins" class="btn sm">${[30,40,50,60,75].map(m=>`<option value="${m}" ${m===E.mins?'selected':''}>${m}분</option>`).join('')}</select>
-      <button type="button" class="btn primary" data-act="estart">시작</button><button type="button" class="btn ghost" data-act="eshuffle">문항 다시 뽑기</button></div></section>`;
+     <p class="muted" style="margin-bottom:12px">기출과 같은 구성입니다. 논술 2 + 약술 2 + 계산 1 = 100점, 보너스 ${EBY[E.bonus].pts}점. 시간이 끝나면 자동으로 제출됩니다.</p>
+     <ol class="outline" style="margin-bottom:16px">${E.ids.map(id=>`<li><span class="kd kd-${EBY[id].kind}">${KINDS[EBY[id].kind]}</span>${esc(EBY[id].short)} <span class="tiny muted">(${EBY[id].pts}점)</span></li>`).join('')}<li>계산 · GDP 디플레이터와 CPI 상승률 <span class="tiny muted">(20점)</span></li><li><span class="kd kd-bonus">보너스</span>${esc(EBY[E.bonus].short)} <span class="tiny muted">(${EBY[E.bonus].pts}점)</span></li></ol>
+     <div class="row"><label for="emins" class="small">제한 시간</label><select id="emins" class="btn sm">${[50,60,75,90].map(m=>`<option value="${m}" ${m===E.mins?'selected':''}>${m}분</option>`).join('')}</select>
+      <button type="button" class="btn primary" data-act="estart">시작</button><button type="button" class="btn ghost" data-act="eshuffle">약술·보너스 다시 뽑기</button></div></section>`;
   }
   const E=EXAM;
-  const essays=E.ids.map((id,i)=>{const q=EBY[id]; const ans=E.answers[id]||'';
-    let res='';
-    if(E.submitted){const ch=kwState(q,ans,E.ov[id]); res=`<div class="block"><h3>키워드 채점</h3>${kwBlockHTML(q,ch,'exam')}
-      <div class="actions"><button type="button" class="btn pen ai-only" data-act="eai" data-q="${id}" ${aiAvailable()?'':'hidden'}>AI 채점</button><button type="button" class="btn" data-act="emodel" data-q="${id}">모범답안 보기</button></div>
-      <div id="eai-${id}">${E.ai[id]?aiCardHTML(E.ai[id],q):''}</div><div id="em-${id}" hidden>${modelHTML(q)}</div></div>`;}
-    return `<section class="sheet"><div class="qhead"><span class="qno">문제 ${i+1}</span>${badges(q)}</div>
-     <p class="qtext">${esc(q.q)} <span class="pts">(${q.pts}점)</span></p>
-     <textarea class="answer" id="eans-${id}" data-eq="${id}" maxlength="4000" ${E.submitted?'readonly':''} placeholder="답안을 작성하세요.">${esc(ans)}</textarea>${res}</section>`;}).join('');
-  const calc = `<section class="sheet" id="examcalc"><div class="qhead"><span class="qno">문제 4</span><div class="badges"><span class="badge imp">중요 <span class="st">★★★</span></span><span class="chip">GDP 계산 · 20점</span></div></div>
-    ${problemHTML(E.p,'e')}<p class="rules">금액은 정수, 디플레이터는 소수 첫째 자리, 비율은 소수 둘째 자리까지.</p>
+  const essays=E.ids.map((id,i)=>essayExamHTML(E,id,`문제 ${i+1}`)).join('');
+  const calc = `<section class="sheet" id="examcalc"><div class="qhead"><span class="qno">문제 5</span><div class="badges"><span class="badge imp">중요 <span class="st">★★★</span></span><span class="chip">계산 · 20점</span></div></div>
+    ${problemHTML(E.p,'e')}
     ${E.submitted?`<div class="block"><div class="scoreline"><span class="stamp">${E.calcRes.score}<small>/20</small></span><p class="small muted">${E.calcRes.right}/${E.calcRes.total}칸 정답</p></div><div class="actions"><button type="button" class="btn" data-act="esol">풀이 보기</button></div><div id="esol" hidden>${solutionHTML(E.p)}</div></div>`:''}</section>`;
+  const bonus = essayExamHTML(E,E.bonus,'Bonus');
   const head = E.submitted
-    ? `<section class="sheet"><div class="total"><h2>모의고사 결과</h2><span class="stamp" id="etotal">${examTotal(E)}<small>/${examMax(E)}</small></span></div><p class="small muted">서술은 키워드 예상 점수이며, AI 채점을 하면 그 점수로 바뀝니다. 칩을 눌러 키워드 판정을 고칠 수 있습니다.</p><div class="actions"><button type="button" class="btn primary" data-act="enew">새 모의고사</button></div></section>`
+    ? `<section class="sheet"><div class="total"><h2>모의고사 결과</h2><span class="stamp" id="etotal">${examTotal(E)}<small>/${examMax(E)}</small></span><span class="chip" id="ebonus">보너스 ${bonusScore(E)}/${EBY[E.bonus].pts}점</span></div><p class="small muted">서술은 키워드 예상 점수이며, AI 채점을 하면 그 점수로 바뀝니다. 칩을 눌러 키워드 판정을 고칠 수 있습니다.</p><div class="actions"><button type="button" class="btn primary" data-act="enew">새 모의고사</button></div></section>`
     : `<div class="timer" id="timer"><span>남은 시간 <span class="t" id="tleft">--:--</span></span><button type="button" class="btn sm" data-act="esubmit">제출</button></div>`;
-  return `<div class="grid">${head}${essays}${calc}</div>`;
+  return `<div class="grid">${head}${essays}${calc}${bonus}</div>`;
 }
-function essayExamScore(E,id){const q=EBY[id]; if(E.ai[id])return E.ai[id].score; return kwScore(q,kwState(q,E.answers[id]||'',E.ov[id]));}
-function examTotal(E){return sum(E.ids,id=>essayExamScore(E,id))+(E.calcRes?E.calcRes.score:0);}
-function saveExamRecord(){const E=EXAM; const rec={at:E.submittedAt,total:examTotal(E),max:examMax(E),parts:E.ids.map(id=>({id,score:essayExamScore(E,id),pts:EBY[id].pts,ai:!!E.ai[id]})),calc:{type:E.p.type,...E.calcRes}};
-  if(E.recIdx<0){S.exams.unshift(rec); S.exams=S.exams.slice(0,20); E.recIdx=0;} else {S.exams[E.recIdx]=rec;} touch();}
 
 function viewLog(){
-  const rows=ESSAYS.map(q=>{const r=S.essays[q.id]; return `<tr><td>${q.no}. ${esc(q.short)}${r?.flag?' <span class="chip pen">다시</span>':''}</td><td class="r">${r?.self?`${r.self.score}/${q.pts}`:'—'}</td><td class="r">${r?.ai?`${r.ai.score}/${q.pts}`:'—'}</td><td class="r tiny">${when(Math.max(r?.self?.at||0,r?.ai?.at||0))}</td></tr>`;}).join('');
-  const ex=S.exams.map(e=>`<tr><td>${when(e.at)}</td><td>${e.parts.map(p=>esc(EBY[p.id]?.short||p.id)).join(', ')} + ${TYPE_NAMES[e.calc.type]||'계산'}</td><td class="r">${e.total}/${e.max}</td><td class="r">${pct(e.total,e.max)}%</td></tr>`).join('');
+  const rows=ESSAYS.map(q=>{const r=S.essays[q.id]; return `<tr><td><span class="kd kd-${q.kind}">${KINDS[q.kind]}</span>${q.no}. ${esc(q.short)}${r?.flag?' <span class="chip pen">다시</span>':''}</td><td class="r">${r?.self?`${r.self.score}/${q.pts}`:'—'}</td><td class="r">${r?.ai?`${r.ai.score}/${q.pts}`:'—'}</td><td class="r tiny">${when(Math.max(r?.self?.at||0,r?.ai?.at||0))}</td></tr>`;}).join('');
+  const ex=S.exams.map(e=>`<tr><td>${when(e.at)}</td><td>${e.parts.map(p=>esc(EBY[p.id]?.short||p.id)).join(', ')} + 계산</td><td class="r">${e.total}/${e.max}${e.bonus!=null?` (+${e.bonus})`:''}</td><td class="r">${pct(e.total,e.max)}%</td></tr>`).join('');
   return `<div class="grid">
    <section class="sheet"><h2>서술형 기록</h2><div class="scroll"><table class="log"><thead><tr><th>문항</th><th class="r">키워드</th><th class="r">AI</th><th class="r">마지막</th></tr></thead><tbody>${rows}</tbody></table></div></section>
-   <section class="sheet"><h2>모의고사 기록</h2>${S.exams.length?`<div class="scroll"><table class="log"><thead><tr><th>날짜</th><th>구성</th><th class="r">점수</th><th class="r">비율</th></tr></thead><tbody>${ex}</tbody></table></div>`:'<p class="small muted">아직 본 모의고사가 없습니다.</p>'}</section>
+   <section class="sheet"><h2>모의고사 기록</h2>${S.exams.length?`<div class="scroll"><table class="log"><thead><tr><th>날짜</th><th>구성</th><th class="r">점수 (+보너스)</th><th class="r">비율</th></tr></thead><tbody>${ex}</tbody></table></div>`:'<p class="small muted">아직 본 모의고사가 없습니다.</p>'}</section>
    <section class="sheet"><h2>기록 초기화</h2><p class="small muted" style="margin-bottom:10px">서술 답안, 점수, 계산·모의고사 기록을 모두 지웁니다.</p><div id="resetbox"><button type="button" class="btn pen" data-act="reset">기록 지우기</button></div></section></div>`;
 }
 
@@ -1018,7 +1070,7 @@ function render(){
 function startTick(){stopTick(); if(!EXAM||!EXAM.start||EXAM.submitted)return; const upd=()=>{const left=Math.max(0,EXAM.end-Date.now()); const el=$('#tleft'); if(el){el.textContent=`${String(Math.floor(left/60000)).padStart(2,'0')}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`; $('#timer').classList.toggle('low',left<5*60000);} if(left<=0){stopTick(); submitExam();}}; upd(); examTick=setInterval(upd,1000);}
 function stopTick(){if(examTick){clearInterval(examTick);examTick=null;}}
 function submitExam(){const E=EXAM; if(!E||E.submitted)return; E.submitted=true; E.submittedAt=Date.now();
-  const cg=gradeCalc(E.p,$('#examcalc')||document,'e',false); E.calcRes={...cg,score:Math.round(E.calcPts*cg.right/Math.max(1,cg.total))}; saveExamRecord(); stopTick(); render(); window.scrollTo({top:0});}
+  const cg=gradeCalc(E.p,$('#examcalc')||document,'e',false); E.calcRes={...cg,score:Math.round(E.calcPts*cg.pts/Math.max(1,cg.ptsMax))}; saveExamRecord(); stopTick(); render(); window.scrollTo({top:0});}
 function refreshListScore(id){const q=EBY[id], s=latestScore(id), el=$(`.qitem[data-q="${id}"] .s`); if(el&&s){el.textContent=`${s.score}/${q.pts}`; el.classList.add('done');}}
 function recordCalc(type,res){const c=S.calc; c.attempts++; if(res.right===res.total)c.perfect++; c.byType ||= {}; const b=(c.byType[type] ||= {a:0,p:0,r:0,t:0}); b.a++; if(res.right===res.total)b.p++; b.r+=res.right; b.t+=res.total; touch();}
 
@@ -1033,21 +1085,21 @@ document.addEventListener('click',e=>{
     case 'kwgrade':{const r=erec(qid); if(!r.ans.trim()){ $('#kwbox').innerHTML='<p class="note" style="margin-top:12px">답안을 먼저 작성하세요.</p>'; break;} r.ov={}; const ch=kwState(q,r.ans,r.ov); r.self={score:kwScore(q,ch),max:q.pts,at:Date.now()}; touch(); refreshListScore(qid); $('#kwbox').innerHTML=`<div class="block"><h3>키워드 채점</h3>${kwBlockHTML(q,ch,'essay')}</div>`; break;}
     case 'kw':{const i=+b.dataset.i, scope=b.dataset.scope, now=b.getAttribute('aria-pressed')!=='true';
       if(scope==='essay'){const r=erec(qid); r.ov[i]=now; const ch=kwState(q,r.ans,r.ov); r.self={score:kwScore(q,ch),max:q.pts,at:Date.now()}; touch(); refreshListScore(qid); b.closest('.block').innerHTML=`<h3>키워드 채점</h3>${kwBlockHTML(q,ch,'essay')}`;}
-      else if(EXAM){(EXAM.ov[qid] ||= {})[i]=now; const ch=kwState(q,EXAM.answers[qid]||'',EXAM.ov[qid]); const blk=b.closest('.block'); const kwPart=blk.querySelector('.scoreline'); const kws=blk.querySelector('.kws'); const tmp=document.createElement('div'); tmp.innerHTML=kwBlockHTML(q,ch,'exam'); kwPart.replaceWith(tmp.children[0]); kws.replaceWith(tmp.children[0]); saveExamRecord(); const t=$('#etotal'); if(t)t.innerHTML=`${examTotal(EXAM)}<small>/${examMax(EXAM)}</small>`;}
+      else if(EXAM){(EXAM.ov[qid] ||= {})[i]=now; const ch=kwState(q,EXAM.answers[qid]||'',EXAM.ov[qid]); const blk=b.closest('.block'); const kwPart=blk.querySelector('.scoreline'); const kws=blk.querySelector('.kws'); const tmp=document.createElement('div'); tmp.innerHTML=kwBlockHTML(q,ch,'exam'); kwPart.replaceWith(tmp.children[0]); kws.replaceWith(tmp.children[0]); saveExamRecord(); updEtotal();}
       break;}
     case 'ai':{const r=erec(qid); const box=$('#aibox'); box.className='block'; runAI(q,r.ans,box,rec=>{r.ai=rec; touch(); refreshListScore(qid);}); break;}
     case 'model':{const m=$('#modelbox'); m.hidden=!m.hidden; b.textContent=m.hidden?'모범답안 보기':'모범답안 닫기'; b.setAttribute('aria-expanded',String(!m.hidden)); break;}
     case 'flag':{const r=erec(qid); r.flag=!r.flag; touch(); render(); break;}
     case 'ctype': UI.calcType=b.dataset.v; saveUI(); CALC={p:genProblem(UI.calcType),graded:false,showSol:false,label:''}; render(); break;
-    case 'cnew': CALC={p:CALC.label?genProblem(UI.calcType||'t1'):genProblem(CALC.p.type),graded:false,showSol:false,label:''}; render(); break;
+    case 'cnew': CALC={p:CALC.label?genProblem(UI.calcType||'k'):genProblem(CALC.p.type),graded:false,showSol:false,label:''}; render(); break;
     case 'cgrade': case 'ckey':{const res=gradeCalc(CALC.p,$('#calcsheet'),'c',act==='ckey'); if(!CALC.graded||act==='cgrade'){ if(act==='cgrade'&&!CALC.recorded){recordCalc(CALC.p.type,res); CALC.recorded=true;} } CALC.graded=true; CALC.keyShown=act==='ckey'||CALC.keyShown;
-      $('#cres').innerHTML=`<div class="block"><div class="scoreline"><span class="stamp">${res.right}<small>/${res.total}</small></span><p class="small muted">${res.right===res.total?'모두 맞았습니다. 새 문제로 넘어가세요.':'틀린 칸은 빨간색입니다. 정답 보기나 풀이 보기로 확인하세요.'}</p></div></div>`; break;}
+      $('#cres').innerHTML=`<div class="block"><div class="scoreline"><span class="stamp">${CALC.p.type==='k'?res.pts:res.right}<small>/${CALC.p.type==='k'?20:res.total}</small></span><p class="small muted">${CALC.p.type==='k'?res.right+'/'+res.total+'칸 정답. ':''}${res.right===res.total?'모두 맞았습니다. 새 문제로 넘어가세요.':'틀린 칸은 빨간색입니다. 정답 보기나 풀이 보기로 확인하세요.'}</p></div></div>`; break;}
     case 'csol':{const s=$('#csol'); s.hidden=!s.hidden; CALC.showSol=!s.hidden; b.setAttribute('aria-expanded',String(!s.hidden)); b.textContent=s.hidden?'풀이 보기':'풀이 닫기'; break;}
     case 'estart':{const m=+($('#emins')?.value||50); EXAM.mins=m; EXAM.start=Date.now(); EXAM.end=EXAM.start+m*60000; render(); window.scrollTo({top:0}); break;}
     case 'eshuffle': EXAM=pickExam(); render(); break;
     case 'esubmit': submitExam(); break;
     case 'enew': EXAM=pickExam(); render(); break;
-    case 'eai':{const box=$('#eai-'+qid); runAI(q,EXAM.answers[qid]||'',box,rec=>{EXAM.ai[qid]=rec; saveExamRecord(); const t=$('#etotal'); if(t)t.innerHTML=`${examTotal(EXAM)}<small>/${examMax(EXAM)}</small>`;}); break;}
+    case 'eai':{const box=$('#eai-'+qid); runAI(q,EXAM.answers[qid]||'',box,rec=>{EXAM.ai[qid]=rec; saveExamRecord(); updEtotal();}); break;}
     case 'emodel':{const m=$('#em-'+qid); m.hidden=!m.hidden; b.textContent=m.hidden?'모범답안 보기':'모범답안 닫기'; break;}
     case 'esol':{const m=$('#esol'); m.hidden=!m.hidden; b.textContent=m.hidden?'풀이 보기':'풀이 닫기'; break;}
     case 'reset': $('#resetbox').innerHTML='<div class="confirm"><span>정말 모든 기록을 지울까요?</span><button type="button" class="btn sm pen" data-act="reset-yes">지우기</button><button type="button" class="btn sm" data-act="reset-no">취소</button></div>'; break;
