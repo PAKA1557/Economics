@@ -5,7 +5,7 @@
 /* Layout: an exam answer sheet. Header strip like 답안지 머리, tabs, then sheets of paper.
    Blue ballpoint for actions, red grading pen for scores. */
 :root{
-  --paper:#F3F5F9; --sheet:#FFFFFF; --ink:#16203A; --ink-2:#56617A; --ink-3:#8A93A8;
+  --bg:#FFFFFF; --paper:#F3F5F9; --sheet:#FFFFFF; --ink:#16203A; --ink-2:#56617A; --ink-3:#8A93A8;
   --rule:#DCE1EA; --ruling:#D5DEF0; --margin:#F2C9CC;
   --accent:#2747C9; --accent-ink:#FFFFFF; --accent-soft:#E7ECFC;
   --pen:#D0343F; --pen-soft:#FBE7E8;
@@ -17,14 +17,14 @@
   --f-pen:"Nanum Pen Script","Apple SD Gothic Neo",cursive;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --paper:#0F131B; --sheet:#161C27; --ink:#E7EBF3; --ink-2:#A6AFC2; --ink-3:#717A92;
+  --bg:#0F131B; --paper:#0F131B; --sheet:#161C27; --ink:#E7EBF3; --ink-2:#A6AFC2; --ink-3:#717A92;
   --rule:#283042; --ruling:#243049; --margin:#4A2A30;
   --accent:#8EA5FF; --accent-ink:#0F131B; --accent-soft:#1C2645;
   --pen:#FF7377; --pen-soft:#3A1D22;
   --good:#58CB91; --good-soft:#14301F; --warn:#E5B060; --warn-soft:#33270F;
   --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --paper:#0F131B; --sheet:#161C27; --ink:#E7EBF3; --ink-2:#A6AFC2; --ink-3:#717A92;
+  --bg:#0F131B; --paper:#0F131B; --sheet:#161C27; --ink:#E7EBF3; --ink-2:#A6AFC2; --ink-3:#717A92;
   --rule:#283042; --ruling:#243049; --margin:#4A2A30;
   --accent:#8EA5FF; --accent-ink:#0F131B; --accent-soft:#1C2645;
   --pen:#FF7377; --pen-soft:#3A1D22;
@@ -32,7 +32,7 @@
   --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;}
 
 *{box-sizing:border-box}
-body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--sheet)}
 .inner{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.3;font-weight:700}
@@ -214,6 +214,15 @@ table.log th{font-size:.78rem;color:var(--ink-2);font-weight:600}
 table.log td.r,table.log th.r{text-align:right;font-family:var(--f-mono)}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--pen-soft);color:var(--pen);border-radius:6px;padding:8px 12px}
 .note{font-size:.85rem;border-left:3px solid var(--warn);background:var(--warn-soft);color:var(--ink);padding:8px 12px;border-radius:0 4px 4px 0}
+.notes-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ch{margin-top:24px}
+.ch>h2{font-size:1.3rem;padding-bottom:8px;border-bottom:2px solid var(--ink);margin-bottom:12px}
+.sec h3{font-size:1.02rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sec ul{margin:8px 0 0;padding-left:1.2rem;display:grid;gap:4px}
+.sec .pg{font-family:var(--f-mono);font-size:.75rem;color:var(--ink-3);font-weight:400}
+.sec .rel{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.notes-grid{grid-template-columns:minmax(0,1fr)}}
 footer .inner{padding-block:0 32px;font-size:.78rem;color:var(--ink-3)}
 </style>
 
@@ -233,6 +242,7 @@ footer .inner{padding-block:0 32px;font-size:.78rem;color:var(--ink-3)}
 <nav class="tabs" aria-label="화면">
   <div class="inner">
     <a href="#home" data-route="home">홈</a>
+    <a href="#notes" data-route="notes">강의 요약</a>
     <a href="#essay" data-route="essay">서술형</a>
     <a href="#calc" data-route="calc">GDP 계산</a>
     <a href="#exam" data-route="exam">모의고사</a>
@@ -902,6 +912,61 @@ function solutionHTML(p){
   return `<ol class="steps">${steps.join('')}</ol>`;
 }
 
+/* ---------------- lecture summary ---------------- */
+const NOTES=[
+{ch:'Ⅲ. 거시경제 데이터',part:'3',groups:[
+ {g:'1. 국민소득',secs:[
+  {t:'GDP의 세 측면과 국민경제의 순환',page:'p.54–55',pts:['GDP는 생산된 재화·서비스의 시장가치이자 구성원의 소득 총액이며 재화·서비스에 대한 지출 총액이다.','모든 거래에는 구매자와 판매자가 있어 한 사람의 지출은 다른 사람의 수입이 된다(피자 10판 × 10,000원 → 지출·소득 각 100,000원).','가계는 생산물 시장에서 사고 생산요소 시장에 요소를 공급하며, 기업은 임금·이자·지대·이윤을 지불한다. 실물과 화폐는 반대로 흐른다.','생산물 가치 합, 가계 지출 합, 기업이 지불한 소득 합 세 방법은 같은 GDP를 낸다.'],q:['gdp-3sides']},
+  {t:'GDP의 정의와 일곱 요소',page:'p.55–57',tag:'보너스',pts:['GDP = 일정 기간 동안 한 국가에서 생산된 모든 최종 재화와 서비스의 시장가치.','일정 기간: 1년·1분기, 분기GDP는 계절조정. 한 국가에서: 영토 기준, 국적 무관.','생산된: 중고 거래 제외. 모든: 합법적 시장거래(마약·매춘 제외).','최종: 중간재 제외(밀 → 빵). 남은 중간재는 재고투자로 포함, 이듬해 팔리면 재고투자 감소.','재화와 서비스: BTS CD와 콘서트 관람료 모두. 시장가치: 시장가격으로 합산, 귀속 주거서비스 포함·자가소비 제외.'],q:['gdp-def','bonus-shoe']},
+  {t:'국민소득에 관한 다른 지표',page:'p.57–60',pts:['GNP: 국민이 생산한 최종재 가치(중국인이 한국에서 일하면 중국 GNP).','GNI = GDP + 국외순수취요소소득(거주성 기준). NNI = GNI − 고정자본소모(본원소득).','NDI = NNI + 국외순수취경상이전, NDI + 고정자본소모 = GNDI(저축률·투자율).','NI = NNI − 생산 및 수입세 + 보조금. PDI = PPI + 순이전소득, PADI = PDI + 사회적 현물이전.','2024년: GDP 2,556.9조, GNI 2,593.8조, NNI 2,024.6조, NI 1,810.3조, PDI 1,356.5조 원.'],q:['gdp-gni','ni-chain']},
+  {t:'GDP의 구성항목',page:'p.60–61',pts:['Y = C + I + G + NX는 항상 성립하는 국민소득계정 항등식.','소비: 신축주택 제외 가계 지출. 투자: 설비·건축물·신축주택·재고(팔지 않은 컴퓨터는 투자).','정부구입: 연금·실업급여 같은 이전지출은 제외. 순수출: 수출 − 수입(수입 포도주 3만 원 → C +3만, NX −3만, GDP 불변).','2025년 비중: 소비 48.0%, 투자 29.1%, 정부구입 17.6%, 순수출 5.2%.'],q:['gdp-comp']},
+  {t:'실질GDP와 명목GDP, GDP 디플레이터',page:'p.62–63',tag:'계산',pts:['명목GDP: 그해 가격(경상가격), 실질GDP: 기준연도 가격(불변가격). 실질GDP의 변동은 생산량 변동만 반영한다.','GDP 디플레이터 = 명목GDP ÷ 실질GDP × 100. 기준연도 대비 올해 물가수준.','쌀·옷 예: 명목 200·600·1,200원, 실질 200·350·500원, 디플레이터 100·171·240, 상승률 71.00%·40.35%.'],q:['real-nominal'],calc:true},
+  {t:'GDP와 경제적 후생',page:'p.64',pts:['1인당 GDP는 평균적인 사람의 소득과 지출. 좋은 삶의 전제조건을 마련할 능력을 나타낸다.','한계: 여가, 환경의 질, 시장 밖 활동(가사노동), 소득분배를 반영하지 못한다.'],q:['gdp-welfare']}]},
+ {g:'2. 물가지수와 인플레이션',secs:[
+  {t:'소비자물가지수(CPI)의 측정 5단계',page:'p.65–66',tag:'계산',pts:['① 상품묶음 결정(쌀 10kg, 옷 5벌) ② 가격 조사 ③ 묶음 비용 계산(20·35·50원) ④ 기준연도 선정·지수 계산(100·175·250) ⑤ 인플레이션율(75.00%, 42.85%).','기말 5번 b는 기준연도 수량을 상품묶음으로 쓰는 CPI 상승률 계산이다.'],q:['cpi-steps'],calc:true},
+  {t:'CPI 측정상의 문제점',page:'p.66–67',pts:['대체효과에 의한 왜곡: 고정된 상품묶음 때문에 생계비를 과대평가(사과·배).','새로운 상품을 고려하지 않음(스마트폰). 품질변화가 반영되지 않음.'],q:['cpi-bias']},
+  {t:'GDP 디플레이터와 CPI',page:'p.67–68',pts:['범위: 디플레이터는 국내 생산 모든 재화(굴착기), CPI는 소비자 구입 재화(수입 원두커피 포함).','가중치: CPI는 고정, 디플레이터는 매년 바뀐다. 가격 변동폭이 다르면 차이가 커진다.'],q:['defl-cpi']},
+  {t:'인플레이션의 영향: 오해와 예상된 비용',page:'p.68–71',tag:'보너스',pts:['오해: 물가가 오르면 요소소득도 올라 실질 구매력이 줄어드는 것은 아니다.','구두창 비용: 현금 보유를 줄이기 위해 소요하는 비용(초인플레이션에서 큼). 메뉴비용: 가격 조정에 소요되는 비용.','상대가격 변화와 자원배분의 비효율성(연 12%면 고정 메뉴의 상대가격이 매달 1% 하락).','조세부담의 변화: 자본이득·이자소득 과세 과중. 명목이자율 = 실질이자율 + 인플레이션율.','계산단위 비용: 계산단위인 화폐에 대한 신뢰도 하락으로 생기는 비용.'],q:['infl-cost','infl-tax','bonus-menu','bonus-other']},
+  {t:'예상치 못한 인플레이션과 디플레이션',page:'p.71',pts:['예상치 못한 인플레이션: 채권자 → 채무자 부의 재분배(1,000만 원, 7% 대출에 물가 7% → 실질 0%).','디플레이션: 총수요 급감 때 나타나 소득 감소·실업 증가(일본 1998–2012). 예상치 못한 디플레이션은 채무자 → 채권자 재분배.'],q:['unexpected']}]},
+ {g:'3. 생산과 성장',secs:[
+  {t:'각국의 경제성장',page:'p.72–73',pts:['경제성장률 = 1인당 실질GDP 증가율. 국가·시기에 따라 크게 다르다.','1890–2010년 일본 연평균 2.65%로 선두, 파키스탄 0.96%. 2010년 미국 1인당 실질GDP는 중국의 6배, 인도의 14배.','부유한 나라가 계속 부유하거나 가난한 나라가 영원히 가난하다는 법은 없다.']},
+  {t:'생산성의 중요성과 결정변수',page:'p.73–76',pts:['생산성 = 노동 투입량 한 단위당 생산량. 생활수준의 차이는 생산성의 차이(Robinson Crusoe).','결정변수: 1인당 물적자본, 1인당 인적자본, 1인당 자연자원, 기술지식.','기술지식은 교과서의 질, 인적자본은 그것을 배우는 데 투자한 시간.'],q:['productivity']},
+  {t:'생산함수',page:'p.76–77',pts:['Y = A·F(L, K, H, N). 규모에 대한 수익불변이면 zY = A·F(zL, zK, zH, zN).','z = 1/L → Y/L = A·F(1, K/L, H/L, N/L): 생산성은 1인당 요소와 기술 A가 결정한다.'],q:['prod-fn']},
+  {t:'경제성장과 정부정책',page:'p.77–82',tag:'1번 논술',pts:['저축과 투자: 현재 소비를 희생해 자본 증가. 투자율과 성장률은 강한 상관(중국 40.8% → 9.3%).','수확체감: 높은 성장률은 일시적. 따라잡기 효과: 가난한 나라가 더 빨리 성장(일본 vs 인도네시아).','해외로부터의 투자(직접·포트폴리오), 교육(긍정적 외부효과), 건강과 영양.','재산권과 정치적 안정, 자유무역(대외지향), 연구·개발(특허), 인구증가(1인당 GDP 감소 vs Kremer).'],q:['growth-policy','diminish']}]},
+ {g:'4. 실업',secs:[
+  {t:'실업률의 측정',page:'p.83–85',pts:['실업률 = U / L, 경제활동참가율 = L / P, P = (E + U) + NL.','2025년 실업률 2.88%, 참가율 63.90%. 자연실업률은 3.41%(2005년 이후 추산), 이를 벗어난 실업이 경기적 실업.','오쿤의 법칙: 실업률과 경제성장률은 음(−)의 관계. 통계 한계: 지원 혜택용 실업자 보고, 실망실업자.'],q:['unemp-measure']},
+  {t:'실업의 원인과 구조적 실업',page:'p.85–87',tag:'2번 논술',pts:['마찰적 실업: 맞는 직장을 찾는 데 시간이 걸려 생기는 짧은 실업. 구조적 실업: 일자리 수 < 구직자 수, 오래 지속.','최저임금제: W_F > W* → 공급량 L_S, 수요량 L_D, 초과공급 = 실업. 비숙련·비정규직에 영향(2026년 시급 10,320원).','노동조합: 파업 위기의 기업은 균형보다 높은 임금 지급 → 실업.','효율성임금: 기업 스스로 높은 임금 지급(건강, 이직, 노동열의, 자질). 직업탐색: 탐색실업은 불가피, 실업보험은 이를 늘린다.'],q:['struct-unemp','unemp-types','job-search']}]}
+]},
+{ch:'Ⅳ. 경제학의 새로운 영역',part:'4',groups:[
+ {g:'1. 정보경제이론: 비대칭정보',secs:[
+  {t:'정보의 비대칭성',page:'p.88',pts:['상호작용에 필요한 정보에 차이가 나는 현상. 노동자는 자신의 노력을, 중고차 판매상은 차의 성능을 더 잘 안다.','감춰진 행동(hidden action)과 감춰진 속성(hidden characteristic). 열등한 쪽은 정보를 얻으려, 우월한 쪽은 감추려 한다.'],q:['asym-info']},
+  {t:'감춰진 행동: 도덕적 해이',page:'p.88–89',tag:'기출 2026-1',pts:['대리인이 사용자(본인)를 위해 일할 때 생기는 문제. 불완전하게 감시받는 사람이 부정직하거나 바람직하지 못한 행동을 하는 현상.','해결방법: 감시·감독 강화, 높은 임금(효율성임금), 보수 지급 연기(연말 상여금).','화재보험 소방설비 의무화, 홍수 위험 지역 거주 규제. 완전한 해결은 불가능.'],q:['mh-as','mh-solution']},
+  {t:'감춰진 속성: 역선택',page:'p.89–90',tag:'기출 2026-1',pts:['정보가 없는 쪽에서 볼 때 관찰할 수 없는 속성이 바람직하지 않게 작용하는 현상.','중고차시장: 불량품(lemon) 우려로 구입을 꺼리고 좋은 차는 시장에 나오지 않는다.','생명보험시장: 위험한 사람이 더 가입 → 보험료 상승 → 건강한 사람은 가입 유인 상실. 국민건강보험 필요 주장.'],q:['mh-as','adverse-market']},
+  {t:'신호발송과 선별',page:'p.90–91',tag:'기출 2025-2',pts:['신호발송: 정보를 가진 쪽이 사적 정보를 전달(광고비, 품질 보증, 학위취득). 비용이 수반되고 이득이 있어야 효과.','선별: 정보가 부족한 쪽이 사적 정보를 얻으려 유도(정비기사 보증 요구, 다양한 보험상품).'],q:['sig-scr']},
+  {t:'비대칭정보와 정부정책',page:'p.91',pts:['비대칭정보는 시장의 실패를 가져와 정부 개입 근거가 되지만 정책 입안은 어렵다.','이유: 민간이 신호발송·선별로 스스로 해결, 정부도 정보를 얻기 어려움, 정부는 불완전한 의사결정조직.'],q:['asym-gov']}]},
+ {g:'2. 행태경제이론',secs:[
+  {t:'행태경제이론의 기본 입장',page:'p.92',pts:['전통 이론: 이기적·합리적인 호모 이코노미쿠스. 트버스키와 카너먼(1970년대)이 합리성의 현실성을 연구.','행태경제이론: 사람이 실제로 어떻게·왜 행동하는지 연구. 인간의 합리성과 이기심에 명백한 한계가 있다.','휴리스틱 = 간편한 판단 수단, 편향 = 그 결과 생기는 판단의 치우침.'],q:['behav-basic']},
+  {t:'휴리스틱: 대표성·가용성',page:'p.93–94',tag:'예상',pts:['휴리스틱 = 주먹구구식 판단. 알고리즘과 대비. 경제성의 원칙 또는 제한된 인식능력 때문에 사용.','대표성 휴리스틱: 집합의 특성을 대표한다고 간주해 판단(털털한 사람 → 운동선수).','가용성 휴리스틱: 쉽게 떠오르는 최근·현저한 사례로 판단(사망원인 토론). ing 단어 13.4개 vs n 단어 4.7개 오판.'],q:['heuristics']},
+  {t:'편향: 현상유지·초기값',page:'p.94–95',tag:'기출 2026-1',pts:['편향: 합리적으로는 특정 행동이 나와야 하는데 다른 행동을 하는 사례(예측 가능하지만 비합리적).','현상유지 편향: 변화를 회피하는 경향, 관성·귀차니즘(더워져도 옷을 안 갈아입음).','초기값 편향: 미리 정해진 것을 따름(카메라 기본 설정, 장기기증률 차이). 이유 3가지: 정부의 권유로 여김, 변경 비용, 포기를 손실로 인식(Johnson & Goldstein, 2004).'],q:['sq-default']},
+  {t:'특이현상: 보유효과·닻내림 효과',page:'p.96–97',tag:'기출 2025-2',pts:['보유효과: 소유하면 더 높게 평가(머그컵 89%, 초콜릿 90%, Knetsch 1989). WTA가 WTP보다 2~17배.','닻내림 효과: 기준점(닻)을 정하고 조정해 예측(정가 25,000원 → 22,500원, 룰렛 10 → 25%, 65 → 45%). 제거하기 어렵고 확증편향으로 이어진다.'],q:['endow-anchor']},
+  {t:'특이현상: 프레이밍 효과·심적 회계',page:'p.97–98',tag:'예상',pts:['프레이밍 효과: 틀(표현방법)에 따라 의사결정이 달라짐. 실업률로 물으면 A 36%·B 64%, 고용률로 물으면 A 54%·B 46%.','종이 퍼즐(2026-1 기출 보너스): 종이 표면이라는 프레임을 깨고 뒷면을 써야 풀린다.','심적 회계: 금전을 회계장부·가계부 같은 프레임에 넣어 결정(보상금 50만 원 vs 연봉 인상 50만 원, 도박 불로소득, 새 차의 내비게이션).'],q:['framing-mental']}]}
+]}
+];
+function viewNotes(){
+  const f=UI.notes||'all';
+  const tagChip=t=>t?`<span class="chip ${/기출|논술/.test(t)?'pen':t==='예상'?'':'gray'}">${esc(t)}</span>`:'';
+  const chips=[['all','전체'],['3','Ⅲ 거시경제 데이터'],['4','Ⅳ 새로운 영역'],['exam','출제 관련만']].map(([k,v])=>`<button type="button" data-act="nfilter" data-v="${k}" aria-pressed="${f===k}">${v}</button>`).join('');
+  const body=NOTES.filter(c=>f==='all'||f==='exam'||c.part===f).map(c=>{
+    const groups=c.groups.map(g=>{
+      const secs=g.secs.filter(x=>f!=='exam'||x.tag).map(x=>`<section class="sheet sec"><h3>${esc(x.t)} <span class="pg">${x.page}</span>${tagChip(x.tag)}</h3><ul>${x.pts.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+        ${(x.q&&x.q.length)||x.calc?`<div class="rel"><span class="tiny muted">관련 문항</span>${(x.q||[]).filter(id=>EBY[id]).map(id=>`<a class="btn sm" href="#essay" data-go-essay="${id}"><span class="kd kd-${EBY[id].kind}">${KINDS[EBY[id].kind]}</span>${esc(EBY[id].short)}</a>`).join('')}${x.calc?'<a class="btn sm" href="#calc">계산 연습</a>':''}</div>`:''}</section>`).join('');
+      return secs?`<h3 class="muted small" style="margin:16px 0 8px">${esc(g.g)}</h3><div class="notes-grid">${secs}</div>`:'';
+    }).join('');
+    return groups?`<div class="ch"><h2>${esc(c.ch)}</h2>${groups}</div>`:'';
+  }).join('');
+  return `<section class="sheet"><div class="notes-bar"><div><h2>강의 요약</h2><p class="small muted">강의안 Ⅲ·Ⅳ장(p.54–98)을 절마다 요약했습니다. 빨간 칩은 기출에 나온 절입니다.</p></div><div class="filters" style="margin:0">${chips}</div></div></section>${body}`;
+}
+
 /* ---------------- views ---------------- */
 let CALC = {p:genProblem(UI.calcType||'k'),graded:false,showSol:false,label:''};
 let EXAM = null; let examTick=null;
@@ -1054,7 +1119,7 @@ function viewLog(){
 }
 
 /* ---------------- router ---------------- */
-const ROUTES={home:viewHome,essay:viewEssay,calc:viewCalc,exam:viewExam,log:viewLog};
+const ROUTES={home:viewHome,notes:viewNotes,essay:viewEssay,calc:viewCalc,exam:viewExam,log:viewLog};
 function route(){const h=(location.hash||'').slice(1); return ROUTES[h]?h:'home';}
 function render(){
   const r=route();
@@ -1082,6 +1147,7 @@ document.addEventListener('click',e=>{
   switch(act){
     case 'pick': UI.essay=qid; saveUI(); render(); $('#epanel')?.scrollIntoView({block:'start'}); break;
     case 'filter': UI.filter=b.dataset.v; saveUI(); render(); break;
+    case 'nfilter': UI.notes=b.dataset.v; saveUI(); render(); break;
     case 'kwgrade':{const r=erec(qid); if(!r.ans.trim()){ $('#kwbox').innerHTML='<p class="note" style="margin-top:12px">답안을 먼저 작성하세요.</p>'; break;} r.ov={}; const ch=kwState(q,r.ans,r.ov); r.self={score:kwScore(q,ch),max:q.pts,at:Date.now()}; touch(); refreshListScore(qid); $('#kwbox').innerHTML=`<div class="block"><h3>키워드 채점</h3>${kwBlockHTML(q,ch,'essay')}</div>`; break;}
     case 'kw':{const i=+b.dataset.i, scope=b.dataset.scope, now=b.getAttribute('aria-pressed')!=='true';
       if(scope==='essay'){const r=erec(qid); r.ov[i]=now; const ch=kwState(q,r.ans,r.ov); r.self={score:kwScore(q,ch),max:q.pts,at:Date.now()}; touch(); refreshListScore(qid); b.closest('.block').innerHTML=`<h3>키워드 채점</h3>${kwBlockHTML(q,ch,'essay')}`;}
