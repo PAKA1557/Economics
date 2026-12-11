@@ -171,6 +171,18 @@ table.log td.c,table.log th.c{text-align:center}
 .graph .ue{stroke:var(--pen);stroke-width:1.6;fill:none}
 .graph .dot{fill:var(--ink)}
 .graph .mk{fill:var(--ink-2)}
+.gtabs{display:flex;gap:6px;margin:4px 0 10px}
+.gwrap{position:relative;max-width:520px}
+.gwrap .graph{margin:0}
+.gb{position:absolute;transform:translate(-50%,-50%);width:3.6em;font:500 .8rem var(--f-mono);text-align:center;padding:2px 3px;border:1.5px solid var(--accent);border-radius:4px;background:var(--sheet);color:var(--ink)}
+.gb.wide{width:8em;font-family:var(--f-body)}
+@media (max-width:520px){.gb{width:2.9em;font-size:.7rem;padding:1px 2px}.gb.wide{width:6.5em}}
+.gb.ok{border-color:var(--good);background:var(--good-soft)}
+.gb.no{border-color:var(--pen);background:var(--pen-soft)}
+.gcw{position:relative;max-width:520px;border:1px solid var(--rule);border-radius:4px;background-color:var(--sheet);background-image:linear-gradient(var(--ruling) 1px,transparent 1px),linear-gradient(90deg,var(--ruling) 1px,transparent 1px);background-size:5% 7.7%}
+canvas.gd{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;color:var(--ink)}
+.gover{position:absolute;inset:0;pointer-events:none;opacity:.5}
+.gover .graph{width:100%;max-width:none;height:100%;margin:0}
 .navq{display:flex;justify-content:space-between;gap:8px;margin-top:20px}
 
 /* calc */
@@ -635,6 +647,49 @@ const PUZZLES=[
   a:`<svg class="graph" viewBox="0 0 320 220" role="img" aria-label="종이 귀퉁이를 접어 뒷면으로 연결"><path class="ax" fill="none" d="M150 20H300V200H20V150Z"/><path class="ds" fill="none" d="M20 150L150 20"/><path class="cv" fill="none" stroke-width="3" d="M110 60V120H170V60H240V200"/><path class="ue" d="M140 85C135 45 95 30 70 60C35 100 30 170 80 178C140 186 205 178 205 135"/><circle class="dot" cx="140" cy="85" r="4"/><circle class="dot" cx="205" cy="135" r="4"/></svg>`,
   why:'종이 표면이라는 프레임에 갇히면 풀 수 없습니다. 귀퉁이를 접어 뒷면을 이용하면 굵은 선을 넘지 않고 이을 수 있습니다.'}
 ];
+/* 2번 논술 그래프 연습: 빈칸 채우기 + 직접 그리기 */
+const GRAPH_BARE = GRAPH_MINWAGE.replace(/<text[^>]*>[^<]*<\/text>/g,'');
+const GBLANKS=[
+ {k:'w',x:52,y:40,a:'W',ok:['w','임금']},{k:'l',x:466,y:320,a:'L',ok:['l','노동','노동량','고용량']},{k:'o',x:52,y:314,a:'O',ok:['o','0','원점']},
+ {k:'d',x:448,y:278,a:'D',ok:['d','수요','노동수요','수요곡선']},{k:'s',x:448,y:74,a:'S',ok:['s','공급','노동공급','공급곡선']},{k:'e',x:300,y:176,a:'E',ok:['e','균형','균형점']},
+ {k:'ws',x:40,y:175,a:'W*',ok:['w*','균형임금']},{k:'wf',x:40,y:130,a:'W_F',ok:['wf','최저임금']},
+ {k:'ld',x:209,y:322,a:'L_D',ok:['ld','수요량']},{k:'lst',x:280,y:322,a:'L*',ok:['l*','균형고용량']},{k:'lsu',x:351,y:322,a:'L_S',ok:['ls','공급량']},
+ {k:'ue',x:280,y:96,a:'초과공급 = 실업',ok:['초과공급=실업','초과공급','실업','초과공급(실업)'],wide:true}];
+const gnorm=v=>String(v||'').toLowerCase().replace(/\s+/g,'').replace(/[_−–]/g,'').replace(/＊/g,'*');
+function graphPracticeHTML(g,blank){
+  const inputs=GBLANKS.map(b=>`<input class="gb${b.wide?' wide':''}" id="gb-${g}-${b.k}" data-gk="${b.k}" aria-label="빈칸 ${b.a} 자리" autocomplete="off" style="left:${(b.x/520*100).toFixed(2)}%;top:${(b.y/336*100).toFixed(2)}%">`).join('');
+  return `<div class="block" data-g="${g}"><h3>그래프 연습</h3>
+   <div class="gtabs" role="group" aria-label="그래프 연습 방식"><button type="button" class="btn sm ${blank?'on':''}" data-act="gmode" data-g="${g}" data-v="blank">빈칸 채우기</button><button type="button" class="btn sm ${blank?'':'on'}" data-act="gmode" data-g="${g}" data-v="draw">직접 그리기</button></div>
+   <div data-gpane="blank" ${blank?'':'hidden'}>
+    <p class="small muted">그래프의 각 자리에 들어갈 기호를 적으세요. 아래첨자는 W_F처럼 밑줄로 쓰거나 WF로 써도 됩니다.</p>
+    <div class="gwrap">${GRAPH_BARE}${inputs}</div>
+    <div class="actions"><button type="button" class="btn primary" data-act="gbcheck" data-g="${g}">채점</button><button type="button" class="btn" data-act="gbshow" data-g="${g}">정답 보기</button><button type="button" class="btn ghost" data-act="gbreset" data-g="${g}">다시</button><span class="small muted" id="gbres-${g}"></span></div>
+   </div>
+   <div data-gpane="draw" ${blank?'hidden':''}>
+    <p class="small muted">손가락이나 마우스로 그래프를 그린 뒤 "정답 겹쳐 보기"로 비교하세요. 축, D·S 곡선, E, W*, W_F, L_D·L*·L_S, 초과공급 구간까지 그려야 합니다.</p>
+    <div class="gcw"><canvas class="gd" id="gd-${g}" width="1040" height="672" aria-label="그래프 그리는 칸"></canvas><div class="gover" id="gov-${g}" hidden>${GRAPH_MINWAGE}</div></div>
+    <div class="actions"><button type="button" class="btn sm on" data-act="gdtool" data-g="${g}" data-v="pen">펜</button><button type="button" class="btn sm" data-act="gdtool" data-g="${g}" data-v="eraser">지우개</button><button type="button" class="btn sm" data-act="gdclear" data-g="${g}">모두 지우기</button><button type="button" class="btn sm pen" data-act="gdover" data-g="${g}" aria-pressed="false">정답 겹쳐 보기</button></div>
+   </div></div>`;
+}
+function initCanvases(){
+  $$('canvas.gd').forEach(c=>{
+    if(c._init) return; c._init=true; c.dataset.mode='pen';
+    const ctx=c.getContext('2d'); ctx.lineCap='round'; ctx.lineJoin='round';
+    let drawing=false, last=null;
+    const pos=e=>{const r=c.getBoundingClientRect(); return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height];};
+    c.addEventListener('pointerdown',e=>{drawing=true; try{c.setPointerCapture(e.pointerId);}catch(x){} last=pos(e); e.preventDefault();});
+    c.addEventListener('pointermove',e=>{ if(!drawing)return; const p=pos(e), er=c.dataset.mode==='eraser';
+      ctx.globalCompositeOperation=er?'destination-out':'source-over'; ctx.strokeStyle=getComputedStyle(c).color; ctx.lineWidth=er?30:4;
+      ctx.beginPath(); ctx.moveTo(last[0],last[1]); ctx.lineTo(p[0],p[1]); ctx.stroke(); last=p; e.preventDefault();});
+    const end=()=>{drawing=false;}; c.addEventListener('pointerup',end); c.addEventListener('pointercancel',end); c.addEventListener('pointerleave',end);
+  });
+}
+function graphCheck(g,show){
+  let right=0;
+  GBLANKS.forEach(b=>{const el=$(`#gb-${g}-${b.k}`); if(!el)return; if(show) el.value=b.a;
+    const ok=b.ok.some(o=>gnorm(o)===gnorm(el.value)); el.classList.toggle('ok',ok); el.classList.toggle('no',!ok); if(ok)right++;});
+  const r=$('#gbres-'+g); if(r) r.textContent = show?'정답을 채웠습니다.':`${right}/${GBLANKS.length}칸 정답`;
+}
 function puzzleHTML(z,open){return `<p class="qtext">${esc(z.t)} <span class="pts">(4점)</span></p><p class="tiny muted">${esc(z.src)}</p>${z.q}<div class="actions"><button type="button" class="btn" data-act="pz" data-z="${z.id}">${open?'정답 닫기':'정답 보기'}</button></div><div id="pz-${z.id}" ${open?'':'hidden'}>${z.a}<p class="tip">${esc(z.why)}</p></div>`;}
 
 const EBY = Object.fromEntries(ESSAYS.map(q=>[q.id,q]));
@@ -1064,6 +1119,7 @@ function viewEssay(){
      <button type="button" class="btn" data-act="model" data-q="${q.id}" aria-expanded="false">모범답안 보기</button>
      <button type="button" class="btn ${r.flag?'on':''}" data-act="flag" data-q="${q.id}" aria-pressed="${r.flag}">${r.flag?'다시 볼 문항 ✓':'다시 볼 문항'}</button>
     </div>
+    ${q.graph?graphPracticeHTML('e-'+q.id,true):''}
     <div id="kwbox">${checked?`<div class="block"><h3>키워드 채점 <span class="tiny muted">${when(r.self.at)}</span></h3>${kwBlockHTML(q,checked,'essay')}</div>`:''}</div>
     <div id="aibox" class="${r.ai?'block':''}">${r.ai?aiCardHTML(r.ai,q):''}</div>
     <div id="modelbox" hidden>${modelHTML(q)}</div>
@@ -1114,7 +1170,7 @@ function essayExamHTML(E,id,label){
     <div id="eai-${id}">${E.ai[id]?aiCardHTML(E.ai[id],q):''}</div><div id="em-${id}" hidden>${modelHTML(q)}</div></div>`;}
   return `<section class="sheet"><div class="qhead"><span class="qno">${label} <span class="kd kd-${q.kind}">${KINDS[q.kind]}</span></span>${badges(q)}</div>
    <p class="qtext">${esc(q.q)} <span class="pts">(${q.pts}점)</span></p>
-   <textarea class="answer" id="eans-${id}" data-eq="${id}" maxlength="4000" ${E.submitted?'readonly':''} placeholder="답안을 작성하세요.">${esc(ans)}</textarea>${res}</section>`;
+   <textarea class="answer" id="eans-${id}" data-eq="${id}" maxlength="4000" ${E.submitted?'readonly':''} placeholder="답안을 작성하세요.">${esc(ans)}</textarea>${q.graph?graphPracticeHTML('x-'+id,false):''}${res}</section>`;
 }
 function viewExam(){
   if(!EXAM||(!EXAM.start&&!EXAM.submitted)){
@@ -1155,6 +1211,7 @@ function render(){
   const r=route();
   $$('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.route===r?'page':'false'));
   $('#view').innerHTML=ROUTES[r]();
+  initCanvases();
   if(r==='exam') startTick(); else stopTick();
   if(r==='exam'&&EXAM&&EXAM.start){ // restore typed calc inputs
     const vals=EXAM.calcVals||{}; for(const [f,v] of Object.entries(vals)){const el=$('#e-'+f); if(el)el.value=v;}
@@ -1193,6 +1250,13 @@ document.addEventListener('click',e=>{
     case 'csol':{const s=$('#csol'); s.hidden=!s.hidden; CALC.showSol=!s.hidden; b.setAttribute('aria-expanded',String(!s.hidden)); b.textContent=s.hidden?'풀이 보기':'풀이 닫기'; break;}
     case 'estart':{const m=+($('#emins')?.value||50); EXAM.mins=m; EXAM.start=Date.now(); EXAM.end=EXAM.start+m*60000; render(); window.scrollTo({top:0}); break;}
     case 'eshuffle': EXAM=pickExam(); render(); break;
+    case 'gmode':{const box=b.closest('.block[data-g]'); $$('[data-gpane]',box).forEach(x=>x.hidden=x.dataset.gpane!==b.dataset.v); $$('[data-act=gmode]',box).forEach(x=>x.classList.toggle('on',x===b)); initCanvases(); break;}
+    case 'gbcheck': graphCheck(b.dataset.g,false); break;
+    case 'gbshow': graphCheck(b.dataset.g,true); break;
+    case 'gbreset': GBLANKS.forEach(x=>{const el=$(`#gb-${b.dataset.g}-${x.k}`); if(el){el.value=''; el.classList.remove('ok','no');}}); $('#gbres-'+b.dataset.g).textContent=''; break;
+    case 'gdtool':{const c=$('#gd-'+b.dataset.g); c.dataset.mode=b.dataset.v; $$('[data-act=gdtool]',b.parentElement).forEach(x=>x.classList.toggle('on',x===b)); break;}
+    case 'gdclear':{const c=$('#gd-'+b.dataset.g); c.getContext('2d').clearRect(0,0,c.width,c.height); break;}
+    case 'gdover':{const o=$('#gov-'+b.dataset.g); o.hidden=!o.hidden; b.setAttribute('aria-pressed',String(!o.hidden)); b.textContent=o.hidden?'정답 겹쳐 보기':'정답 숨기기'; break;}
     case 'pz':{const m=$('#pz-'+b.dataset.z); m.hidden=!m.hidden; b.textContent=m.hidden?'정답 보기':'정답 닫기'; break;}
     case 'pzok': if(EXAM){EXAM.pzOk=b.dataset.v==='1'; saveExamRecord(); render();} break;
     case 'esubmit': submitExam(); break;
