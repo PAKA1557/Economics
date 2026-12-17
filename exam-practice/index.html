@@ -636,6 +636,13 @@ const BH_MIX=[['rep','frame'],['rep','mental'],['avail','frame'],['avail','menta
   q:`행태경제학자들이 지적하는 ${wa(BH[a].n)} ${BH[b].n}에 대하여 약술하시오.`,kw:[...BH[a].kw,...BH[b].kw],out:[...BH[a].out,...BH[b].out],tip:'개념마다 정의 + 사례 한 줄. 휴리스틱이 들어가면 "주먹구구" 정의를 첫 문장에 두세요.'}));
 ESSAYS.splice(ESSAYS.findIndex(q=>q.id==='framing-mental')+1,0,...BH_MIX);
 /* 기출에 이미 나온 약술은 이번 시험에서 제외 */
+/* 약술은 기출에 안 나온 4개념만: 한 개념씩 연습, 시험용 쌍 문항은 목록에서 숨김 */
+const PAGE_BH={rep:'p.93',avail:'p.94',frame:'p.97',mental:'p.98'};
+const SINGLES=['rep','avail','frame','mental'].map(k=>({id:'c-'+k,u:'u6',kind:'yak',src:'약술 출제 범위 (남은 4개념)',short:BH[k].n,pts:6,imp:3,dif:1,page:PAGE_BH[k],
+  q:`행태경제학자들이 지적하는 ${BH[k].n}에 대하여 약술하시오.`,kw:BH[k].kw,out:BH[k].out,tip:'시험에서는 두 개념이 한 문항(12점)으로 묶여 나옵니다. 정의 + 사례 한 줄을 외우세요.'}));
+const HIDDEN=[];
+for(const id of ['heuristics','framing-mental','bh-rep-frame','bh-rep-mental','bh-avail-frame','bh-avail-mental','asym-info','mh-solution','adverse-market','asym-gov','behav-basic']){const i=ESSAYS.findIndex(q=>q.id===id); if(i>=0){const [q]=ESSAYS.splice(i,1); if(!/^(asym|mh-sol|adverse|behav-basic)/.test(id)) HIDDEN.push(q);}}
+ESSAYS.splice(ESSAYS.findIndex(q=>q.kind==='bonus'),0,...SINGLES);
 for(const id of ['mh-as','sig-scr','endow-anchor','sq-default']){const i=ESSAYS.findIndex(q=>q.id===id); if(i>=0)ESSAYS.splice(i,1);}
 for(const id of ['asym-info','mh-solution','adverse-market','asym-gov']){const q=ESSAYS.find(x=>x.id===id); if(q){q.src='3번 출제 후보 (기출 쌍 제외)'; q.imp=id==='asym-gov'?2:3;}}
 ESSAYS.forEach((q,i)=>{q.no=i+1;});
@@ -695,7 +702,7 @@ function graphCheck(g,show){
 }
 function puzzleHTML(z,open){return `<p class="qtext">${esc(z.t)} <span class="pts">(4점)</span></p><p class="tiny muted">${esc(z.src)}</p>${z.q}<div class="actions"><button type="button" class="btn" data-act="pz" data-z="${z.id}">${open?'정답 닫기':'정답 보기'}</button></div><div id="pz-${z.id}" ${open?'':'hidden'}>${z.a}<p class="tip">${esc(z.why)}</p></div>`;}
 
-const EBY = Object.fromEntries(ESSAYS.map(q=>[q.id,q]));
+const EBY = Object.fromEntries([...ESSAYS,...HIDDEN].map(q=>[q.id,q]));
 
 /* ---------------- helpers ---------------- */
 const $ = (s,r=document)=>r.querySelector(s);
@@ -1033,10 +1040,10 @@ const NOTES=[
   {t:'비대칭정보와 정부정책',page:'p.91',pts:['비대칭정보는 시장의 실패를 가져와 정부 개입 근거가 되지만 정책 입안은 어렵다.','이유: 민간이 신호발송·선별로 스스로 해결, 정부도 정보를 얻기 어려움, 정부는 불완전한 의사결정조직.'],q:['asym-gov']}]},
  {g:'2. 행태경제이론',secs:[
   {t:'행태경제이론의 기본 입장',page:'p.92',pts:['전통 이론: 이기적·합리적인 호모 이코노미쿠스. 트버스키와 카너먼(1970년대)이 합리성의 현실성을 연구.','행태경제이론: 사람이 실제로 어떻게·왜 행동하는지 연구. 인간의 합리성과 이기심에 명백한 한계가 있다.','휴리스틱 = 간편한 판단 수단, 편향 = 그 결과 생기는 판단의 치우침.'],q:['behav-basic']},
-  {t:'휴리스틱: 대표성·가용성',page:'p.93–94',tag:'4번 범위',pts:['휴리스틱 = 주먹구구식 판단. 알고리즘과 대비. 경제성의 원칙 또는 제한된 인식능력 때문에 사용.','대표성 휴리스틱: 집합의 특성을 대표한다고 간주해 판단(털털한 사람 → 운동선수).','가용성 휴리스틱: 쉽게 떠오르는 최근·현저한 사례로 판단(사망원인 토론). ing 단어 13.4개 vs n 단어 4.7개 오판.'],q:['heuristics']},
+  {t:'휴리스틱: 대표성·가용성',page:'p.93–94',tag:'4번 범위',pts:['휴리스틱 = 주먹구구식 판단. 알고리즘과 대비. 경제성의 원칙 또는 제한된 인식능력 때문에 사용.','대표성 휴리스틱: 집합의 특성을 대표한다고 간주해 판단(털털한 사람 → 운동선수).','가용성 휴리스틱: 쉽게 떠오르는 최근·현저한 사례로 판단(사망원인 토론). ing 단어 13.4개 vs n 단어 4.7개 오판.'],q:['c-rep','c-avail']},
   {t:'편향: 현상유지·초기값',page:'p.94–95',tag:'기출 (이번 제외)',pts:['편향: 합리적으로는 특정 행동이 나와야 하는데 다른 행동을 하는 사례(예측 가능하지만 비합리적).','현상유지 편향: 변화를 회피하는 경향, 관성·귀차니즘(더워져도 옷을 안 갈아입음).','초기값 편향: 미리 정해진 것을 따름(카메라 기본 설정, 장기기증률 차이). 이유 3가지: 정부의 권유로 여김, 변경 비용, 포기를 손실로 인식(Johnson & Goldstein, 2004).'],q:['sq-default']},
   {t:'특이현상: 보유효과·닻내림 효과',page:'p.96–97',tag:'기출 (이번 제외)',pts:['보유효과: 소유하면 더 높게 평가(머그컵 89%, 초콜릿 90%, Knetsch 1989). WTA가 WTP보다 2~17배.','닻내림 효과: 기준점(닻)을 정하고 조정해 예측(정가 25,000원 → 22,500원, 룰렛 10 → 25%, 65 → 45%). 제거하기 어렵고 확증편향으로 이어진다.'],q:['endow-anchor']},
-  {t:'특이현상: 프레이밍 효과·심적 회계',page:'p.97–98',tag:'4번 범위',pts:['프레이밍 효과: 틀(표현방법)에 따라 의사결정이 달라짐. 실업률로 물으면 A 36%·B 64%, 고용률로 물으면 A 54%·B 46%.','종이 퍼즐(2026-1 기출 보너스): 종이 표면이라는 프레임을 깨고 뒷면을 써야 풀린다.','심적 회계: 금전을 회계장부·가계부 같은 프레임에 넣어 결정(보상금 50만 원 vs 연봉 인상 50만 원, 도박 불로소득, 새 차의 내비게이션).'],q:['framing-mental']}]}
+  {t:'특이현상: 프레이밍 효과·심적 회계',page:'p.97–98',tag:'4번 범위',pts:['프레이밍 효과: 틀(표현방법)에 따라 의사결정이 달라짐. 실업률로 물으면 A 36%·B 64%, 고용률로 물으면 A 54%·B 46%.','종이 퍼즐(2026-1 기출 보너스): 종이 표면이라는 프레임을 깨고 뒷면을 써야 풀린다.','심적 회계: 금전을 회계장부·가계부 같은 프레임에 넣어 결정(보상금 50만 원 vs 연봉 인상 50만 원, 도박 불로소득, 새 차의 내비게이션).'],q:['c-frame','c-mental']}]}
 ]}
 ];
 function viewNotes(){
@@ -1078,8 +1085,8 @@ function viewHome(){
     <div class="scroll"><table class="log"><thead><tr><th>번호</th><th>유형</th><th>2025-2</th><th>2026-1</th><th>이번 출제</th></tr></thead><tbody>
      <tr><td>1</td><td><span class="kd kd-non">논술</span>28점</td><td>경제성장 정책</td><td>같은 문제</td><td><b>같은 문제</b></td></tr>
      <tr><td>2</td><td><span class="kd kd-non">논술</span>28점</td><td>구조적 실업 원인 (그래프)</td><td>같은 문제</td><td><b>같은 문제</b></td></tr>
-     <tr><td>3</td><td><span class="kd kd-yak">약술</span>12점</td><td>신호발송·선별</td><td>도덕적 해이·역선택</td><td><b>기출 두 쌍은 제외. 정보 비대칭성, 도덕적 해이 해결방법, 역선택 시장, 정부정책 중</b></td></tr>
-     <tr><td>4</td><td><span class="kd kd-yak">약술</span>12점</td><td>보유효과·닻내림</td><td>현상유지·초기값 편향</td><td><b>대표성·가용성 휴리스틱, 프레이밍, 심적 회계 중 2개</b></td></tr>
+     <tr><td>3</td><td><span class="kd kd-yak">약술</span>12점</td><td>신호발송·선별</td><td>도덕적 해이·역선택</td><td><b>남은 4개념(대표성·가용성 휴리스틱, 프레이밍, 심적 회계) 중 2개</b></td></tr>
+     <tr><td>4</td><td><span class="kd kd-yak">약술</span>12점</td><td>보유효과·닻내림</td><td>현상유지·초기값 편향</td><td><b>3번에 안 나온 나머지 2개</b></td></tr>
      <tr><td>5</td><td>계산 20점</td><td>디플레이터 + CPI 상승률</td><td>같은 형식</td><td><b>같은 형식</b></td></tr>
      <tr><td>보너스</td><td><span class="kd kd-bonus">보너스</span>6+4점</td><td>GDP + 메뉴비용 / 퍼즐</td><td>GDP + 구두창 비용 / 퍼즐</td><td><b>GDP + 메뉴비용 / 퍼즐(점 9개 또는 종이접기)</b></td></tr>
     </tbody></table></div>
@@ -1154,10 +1161,9 @@ function viewCalc(){
    </tbody></table></div></section></div>`;
 }
 
-const INFO_POOL=[['asym-info',1],['mh-solution',1],['adverse-market',1],['asym-gov',1]];
-const BEHAV_POOL=[['heuristics',1],['framing-mental',1],['bh-rep-frame',1],['bh-rep-mental',1],['bh-avail-frame',1],['bh-avail-mental',1]];
+const SPLITS=[['heuristics','framing-mental'],['bh-rep-frame','bh-avail-mental'],['bh-rep-mental','bh-avail-frame']];
 const BONUS_POOL=[['bonus-menu',1]];
-function pickExam(){return {ids:['growth-policy','struct-unemp',wpick(INFO_POOL),wpick(BEHAV_POOL)],bonus:wpick(BONUS_POOL),p:genK(),calcPts:20,answers:{},ov:{},ai:{},submitted:false,start:0,end:0,mins:75,recIdx:-1,calcRes:null,pz:PUZZLES[rint(0,1)].id,pzOk:null};}
+function pickExam(){return {ids:['growth-policy','struct-unemp',...pickN(SPLITS[rint(0,2)],2)],bonus:wpick(BONUS_POOL),p:genK(),calcPts:20,answers:{},ov:{},ai:{},submitted:false,start:0,end:0,mins:75,recIdx:-1,calcRes:null,pz:PUZZLES[rint(0,1)].id,pzOk:null};}
 function examMax(E){return sum(E.ids,id=>EBY[id].pts)+E.calcPts;}
 function essayExamScore(E,id){const q=EBY[id]; if(E.ai[id])return E.ai[id].score; return kwScore(q,kwState(q,E.answers[id]||'',E.ov[id]));}
 function examTotal(E){return sum(E.ids,id=>essayExamScore(E,id))+(E.calcRes?E.calcRes.score:0);}
